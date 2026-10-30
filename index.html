@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html data-page-node-id="lO5pZd1D53451veWV1Rlf5" lang="zh-CN">
-<head data-page-node-id="LeLbrwkYMZsFswFJN3mjY2">
-<script data-page-node-id="4ESz9i3GOEPo7x1KTfC2aj" src="/page/page_comm/inject.js"></script>
-<meta data-page-node-id="35vcdtEFj2zyCSRoCGz2pw" charset="UTF-8">
-<meta data-page-node-id="DZ7KHAyfBZyo37EEeDelHT" content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport">
-<title data-page-node-id="GMnCyF9VrwA9NgLPQtvTVT" data-pnid-children="BUXEedAfxne1oOIUWi3TFc">宝贝学习乐园 · 7 岁版</title>
-<style data-page-node-id="0tc92fRnk2AdDXDwnrhJxJ" data-pnid-children="tlNmiiWyTL8mD4k2XWzZie">
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport">
+<title>宝贝学习乐园 · 7 岁版</title>
+<style>
 /* ========== 全局基础样式 ========== */
 * {
   margin: 0;
@@ -14,7 +13,7 @@
 }
 
 :root {
-  /* v2.71 Apple 风格基础变量（design-systems/apple）：
+  /* v2.71 基础样式变量（iOS 风格变量）：
      米白画布 + 白卡发丝线 + 18px 圆角；彩色变量保留为内容色（模块图标等） */
   --pink: #FF6B9D;
   --blue: #4ECDC4;
@@ -214,6 +213,71 @@ button:active {
   display: block;
   animation: fadeIn 0.3s ease;
 }
+
+/* ========== 关于与帮助页（v2.79：未成年人保护与投诉举报渠道） ========== */
+.about-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--card-shadow);
+}
+.about-card h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: #1d1d1f;
+  font-weight: 600;
+}
+.about-card p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #424245;
+}
+.about-card p:last-child { margin-bottom: 0; }
+.about-card a { color: #0066cc; text-decoration: none; }
+.about-card strong { color: #1d1d1f; }
+.about-card details { margin-top: 10px; }
+.about-card summary {
+  cursor: pointer;
+  color: #0066cc;
+  font-size: 13.5px;
+  padding: 6px 0;
+  user-select: none;
+}
+.about-card details .policy-full {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e8e8ed;
+}
+.about-card details .policy-full h4 {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  color: #0066cc;
+  font-weight: 600;
+}
+.about-card details .policy-full h4:first-child { margin-top: 0; }
+.about-card details .policy-full p {
+  font-size: 13px;
+  color: #424245;
+}
+
+.about-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 15px 20px;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #424245;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.about-entry:active { transform: scale(0.99); }
+.about-entry .arrow { color: #c7c7cc; font-size: 20px; line-height: 1; }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
@@ -1988,7 +2052,7 @@ button:active {
   }
 }
 /* ==========================================================
-   v2.71 Apple 风格覆盖层（依据 design-systems/apple/DESIGN.md）
+   v2.71 覆盖层样式
    原则：Action Blue 唯一交互色；chrome 退后内容出彩；
    卡片去阴影只留发丝线；pill 按钮；按压 scale(0.95)；
    底栏毛玻璃；正文 17px；中文标题字距收敛 -0.6px
@@ -2242,71 +2306,175 @@ body {
 <script src="knowledge-graph.js"></script>
 <script src="echarts.min.js"></script>
 </head>
-<body data-page-node-id="KCvg73AMTL03H3RcfiGecP">
+<body>
 
-<!--pnid:mVctPiMqebY2dowcaGNrrZ--><!-- 星星计数器 -->
-<div data-page-node-id="XFCmlVOsBVbBfVmQmpHFGE" class="star-counter" id="starCounter"><svg data-page-node-id="jprlB8lQe9cmWaXPgKW0RU" fill="#FFD700" height="20" viewBox="0 0 24 24" width="20"><path data-page-node-id="fODiym451r9vghzchUK493" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span data-page-node-id="pMeDtEZteumSzrErkYJYa1" id="starNum"><!--pnid:bIqNrTVxjo4Xqh7KzBYMun-->0</span></div>
+<!-- ===== v2.78 首次启动隐私政策提示（应用市场合规要求） ===== -->
+<style>
+#pmMask{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483600;background:rgba(29,29,31,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+#pmMask .pm-box{width:100%;max-width:520px;max-height:88vh;background:#ffffff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+#pmMask .pm-hd{padding:20px 22px 12px;border-bottom:1px solid #e8e8ed;flex-shrink:0}
+#pmMask .pm-hd h3{margin:0;font-size:18px;color:#1d1d1f;font-weight:600}
+#pmMask .pm-hd p{margin:6px 0 0;font-size:12px;color:#86868b;line-height:1.6}
+#pmMask .pm-bd{flex:1;overflow-y:auto;padding:16px 22px;-webkit-overflow-scrolling:touch}
+#pmMask .pm-bd h4{margin:14px 0 6px;font-size:14px;color:#0066cc;font-weight:600}
+#pmMask .pm-bd h4:first-child{margin-top:0}
+#pmMask .pm-bd p{margin:0 0 8px;font-size:13px;color:#424245;line-height:1.75}
+#pmMask .pm-key{background:#f2f7ff;border:1px solid #cfe0fa;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-size:13px;color:#1d1d1f;line-height:1.7}
+#pmMask .pm-ft{padding:14px 22px 18px;border-top:1px solid #e8e8ed;display:flex;gap:10px;flex-shrink:0}
+#pmMask .pm-btn{flex:1;height:44px;border:none;border-radius:10px;font-size:15px;font-family:inherit;cursor:pointer}
+#pmMask .pm-deny{background:#f2f2f7;color:#6e6e73}
+#pmMask .pm-ok{background:#0066cc;color:#ffffff;font-weight:600}
+#pmMask .pm-tip{display:none;padding:0 22px 14px;font-size:12px;color:#d70015;line-height:1.6;flex-shrink:0}
+</style>
 
-<!--pnid:OGVKBrzCBv2chnO4ncuZn1--><!-- PC侧边栏 -->
-<nav data-page-node-id="eUMUm9KOHpsLBHUxFRGDg1" class="sidebar">
-  <div data-page-node-id="Dnt29r4vphzgpbdjbCYCzW" class="logo"><svg data-page-node-id="q7JI2DCz6WXUqbKYwImG8u" fill="none" height="22" viewBox="0 0 24 24" width="22" style="margin-right:4px; vertical-align:middle"><path data-page-node-id="gnyARqo4VfyX1CPUHJWvH8" d="M3 12c0-1.5.5-3 1.5-4s2.5-1 3.5 0c.7.7 1 1.7 1.5 2.5.5-.8.8-1.8 1.5-2.5 1-1 2.5-1 3.5 0s1.5 2.5 1.5 4c0 2-1.5 3.5-3 4.5S11 18 9.5 19 6 17.5 5 16.5 3 14 3 12z" fill="#FF6B9D"/><path data-page-node-id="8etkDe9lpVMM5vzIRqin0g" d="M12 5c0-1 .3-2 1-2.5s1.7-.3 2 .5c.2.5 0 1.2-.3 1.8-.3-.6-.5-1.3-1-1.8-.4.5-.6 1.2-1 1.8-.3-.6-.5-1.3-.7-1.8z" fill="#FFE66D"/><path data-page-node-id="eyBGICIGximq3uVPIfjepe" d="M16 8c1-.5 2-.5 2.5 0s.5 1.5 0 2c-.3.3-.8.5-1.2.5.4 0 .9.2 1.2.5.5.5.5 1.5 0 2s-1.5.5-2.5 0" fill="#4ECDC4"/><path data-page-node-id="KsrnZmxcLoMc7jhQqEj9vM" d="M8 8c-1-.5-2-.5-2.5 0s-.5 1.5 0 2c.3.3.8.5 1.2.5-.4 0-.9.2-1.2.5-.5.5-.5 1.5 0 2s1.5.5 2.5 0" fill="#95E67E"/></svg><!--pnid:mXBliUJnKqoDeAEmL8UIWs--> 宝贝学习乐园</div>
-  <div data-page-node-id="BNlR9Buwbo7b69c6Mhot0d" class="nav-item active" data-page="home"><span data-page-node-id="E1w7wSzwcGRSdvSFEdNN9S" class="nav-icon"><svg data-page-node-id="T3G2aaR7bgrX0vJuxYQSX6" viewBox="0 0 24 24"><path data-page-node-id="YdLtijKcHYTtba8ZRDwhji" d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3zm0 2.84L18 11v7h-2v-5H8v5H6v-7l6-5.16z"/><path data-page-node-id="dhKcxsVvA08m6aaFBFnyLZ" d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z" opacity="0.9"/></svg></span><!--pnid:oySpH6llKuZ1ssbNhZ8xNc-->首页</div>
-  <div data-page-node-id="Ravk2R4fjiRDzbEku4mCRZ" class="nav-item" data-page="alphabet"><span data-page-node-id="CnKZAQm77Bub6dD8yQUljF" class="nav-icon"><svg data-page-node-id="t5fxb4U3Q2HMiNVehtXxuj" viewBox="0 0 24 24"><path data-page-node-id="PpUMTNEJpSvCfRCPN2pCBR" d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg></span><!--pnid:7GCcdKJve4SJk73PkCfdng-->英语岛</div>
-  <div class="nav-item" data-page="chinese"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2zm2.2-4h11.6l-1.1 3H7.3l-1.1-3zM12 4c2.6 0 4.8 1 5.9 2.7.8 1.2.9 2.6.4 3.9-.4-1.2-1.2-2.3-2.4-3.1C14.6 6.6 13.3 6.2 12 6.2S9.4 6.6 8.1 7.5C6.9 8.3 6.1 9.4 5.7 10.6c-.5-1.3-.4-2.7.4-3.9C7.2 5 9.4 4 12 4zm0 3.4c1.9 0 3.6.7 4.7 1.9-.9 1.5-2.7 2.5-4.7 2.5s-3.8-1-4.7-2.5c1.1-1.2 2.8-1.9 4.7-1.9z"/></svg></span>语文天地</div>
-  <div data-page-node-id="L1k50oi99WBaHesz7W7YyA" class="nav-item" data-page="number"><span data-page-node-id="0tYSFBECFswLVsYZr7xfK4" class="nav-icon"><svg data-page-node-id="ak3NN3rdirlh9VYxmz47zK" viewBox="0 0 24 24"><path data-page-node-id="yYysCSJVySR7X4x9xS17qp" d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/><text data-page-node-id="QM4pq9i2KvkmcNqtYpjodz" fill="white" font-size="3.5" font-weight="bold" x="4.5" y="7.5"><!--pnid:sOk5YQdWownDoDT1Jxj7I8-->1</text><text data-page-node-id="nxyWnSJEoaKQc4qFw6bfkl" fill="white" font-size="3.5" font-weight="bold" x="10.5" y="7.5"><!--pnid:GMdlRSrBBDEyPCRdZqRki4-->2</text><text data-page-node-id="VPIkBKRDLP1V8hxJPowe5y" fill="white" font-size="3.5" font-weight="bold" x="16.5" y="7.5"><!--pnid:9fNoprAz6CvjwQyPBYJFHc-->3</text><text data-page-node-id="nN5hDAH1sOkFXBXMSsQsc5" fill="white" font-size="3.5" font-weight="bold" x="4.5" y="13.5"><!--pnid:ymrkxHWp2tY6VY1wTyLmw4-->4</text><text data-page-node-id="XBUYxDo01PwQJELuCO7zTn" fill="white" font-size="3.5" font-weight="bold" x="10.5" y="13.5"><!--pnid:EXY7QrxwiI0DjcaUkItr5g-->5</text><text data-page-node-id="Pi4NPcUNR6ZsU7Qs5XDat6" fill="white" font-size="3.5" font-weight="bold" x="16.5" y="13.5"><!--pnid:2z7iuIjQOKjHuEobgH7xrg-->6</text><text data-page-node-id="w2BHkf0F3gfCQZajOy5cHP" fill="white" font-size="3.5" font-weight="bold" x="4.5" y="19.5"><!--pnid:NtCf0pDs44EVkQPglgGEAO-->7</text><text data-page-node-id="viTybRDajNGzpggLDbGBpu" fill="white" font-size="3.5" font-weight="bold" x="10.5" y="19.5"><!--pnid:eVn2xMizzKv5jBd17hbC2V-->8</text><text data-page-node-id="FNG3VUYwBr8W90VibGSemy" fill="white" font-size="3.5" font-weight="bold" x="16.5" y="19.5"><!--pnid:WJDWyhQ1VXpIFMzOgEF31L-->9</text></svg></span><!--pnid:Xu3bKZJasXMhlZB7Jzv7Fq-->数学城</div>
-  <div data-page-node-id="sIbZaD13yFDQkAusQZJ1YG" class="nav-item" data-page="logic"><span data-page-node-id="AU9AYhZ5RpI1nYetJl82Hd" class="nav-icon"><svg data-page-node-id="U0ibyIGmyZhk07unykfOSE" viewBox="0 0 24 24"><path data-page-node-id="IK4soHfrdW4C5cwciOLJ6U" d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" opacity="0.3"/><path data-page-node-id="sp7FQvJcyDWwRjfewNz7ss" d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5z"/><path data-page-node-id="NX8JEHwkobH1ck5CxDWDLX" d="M14 14h5v5h-5v-5z" fill="none" stroke="currentColor" stroke-dasharray="2 1" stroke-width="1.5"/></svg></span><!--pnid:Zjx9iMFW6ijRBIyEYVht2Y-->科学</div>
-</nav>
+<div id="pmMask">
+  <div class="pm-box">
+    <div class="pm-hd">
+      <h3>隐私政策与使用须知</h3>
+      <p>开发者：柳遥（个人开发者）　应用：宝贝学习乐园</p>
+      <p>请在使用前仔细阅读以下内容。点击同意并继续，表示您已阅读并同意本政策。</p>
+    </div>
+    <div class="pm-bd">
+      <div class="pm-key"><strong>核心承诺：</strong>本应用是一款纯离线应用，不联网、不收集、不存储、不上传、不共享任何个人信息。</div>
 
-<!--pnid:D4LJyKmmoCxJfFdmXa35JZ--><!-- 移动端顶部标题栏（v2.1 取消显示） -->
+      <h4>一、不收集任何个人信息</h4>
+      <p>本应用由开发者柳遥独立开发并运营，未申请网络访问权限（INTERNET 权限），技术上无法向任何服务器发送数据；不收集姓名、手机号、位置、通讯录、相册、相机、麦克风等任何个人或设备信息，不读取设备标识符（IMEI、Android ID、OAID、MAC 地址）；不含任何广告、统计或追踪组件；无需注册账号，无登录功能。</p>
 
-<!--pnid:Ydi6WYQ2glLy5s4csM3dZF--><!-- 移动端底部Tab -->
-<div data-page-node-id="knIGXid1AZAJqHm3rGuh6s" class="bottom-tabs">
-  <div data-page-node-id="KVswhfZosjy8VyxniJJHI6" class="tabs-inner">
-    <div data-page-node-id="gi27yq0DDhtsVNxYdsvvFo" class="tab-item active" data-page="home"><span data-page-node-id="iu3Uw6U1qQVRGhRtr2WSvE" class="tab-icon"><svg data-page-node-id="cfsAhzr2pAgMxTlDgHAHEm" viewBox="0 0 24 24"><path data-page-node-id="BwwbtMSofEMdiUHfsHqxB4" d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg></span><!--pnid:b0XSWOonpldYBHyyb9qteZ-->首页</div>
-    <div data-page-node-id="rwjW4cgfvBIRB07trKGgmw" class="tab-item" data-page="alphabet"><span data-page-node-id="8ipE2Q0riTiTiAOOq0dlOu" class="tab-icon"><svg data-page-node-id="AqaJPG2FPvr6QAeKN0lJvW" viewBox="0 0 24 24"><path data-page-node-id="rAnKlLOvSHw2lJrV81Owu8" d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg></span><!--pnid:9xbH0bjJCD1oCjFuJl95qG-->英语</div>
-    <div class="tab-item" data-page="chinese"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2zm2.2-4h11.6l-1.1 3H7.3l-1.1-3zM12 4c2.6 0 4.8 1 5.9 2.7.8 1.2.9 2.6.4 3.9-.4-1.2-1.2-2.3-2.4-3.1C14.6 6.6 13.3 6.2 12 6.2S9.4 6.6 8.1 7.5C6.9 8.3 6.1 9.4 5.7 10.6c-.5-1.3-.4-2.7.4-3.9C7.2 5 9.4 4 12 4zm0 3.4c1.9 0 3.6.7 4.7 1.9-.9 1.5-2.7 2.5-4.7 2.5s-3.8-1-4.7-2.5c1.1-1.2 2.8-1.9 4.7-1.9z"/></svg></span>语文</div>
-    <div data-page-node-id="LpUhlEkuElCbaes12c1GYR" class="tab-item" data-page="number"><span data-page-node-id="YkchqlYAdEqMTYjp3oRxgm" class="tab-icon"><svg data-page-node-id="KAqc4EkpwR9XrBE6e2HytQ" viewBox="0 0 24 24"><path data-page-node-id="m4gJWEsMsjps06Rut4s2u2" d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg></span><!--pnid:Og16yzZlwqjiArVFi10gvP-->数字</div>
-    <div data-page-node-id="dHlovRZJxrF0yxG4R60wmG" class="tab-item" data-page="logic"><span data-page-node-id="AUEdNjxt51A7HF4It67Ndt" class="tab-icon"><svg data-page-node-id="zt51PRAHntM8LQgkTPc8qX" viewBox="0 0 24 24"><path data-page-node-id="J1MeYMlim11dNGiHckEm3F" d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5z"/><path data-page-node-id="6yusgEE2n0WHf9olFeVSCw" d="M14 14h5v5h-5v-5z" fill="none" stroke="currentColor" stroke-dasharray="2 1" stroke-width="1.5"/></svg></span><!--pnid:S7wJiB5ulfyyVunk9NtbjH-->科学</div>
+      <h4>二、数据存储方式</h4>
+      <p>学习进度（答题记录、掌握知识点、闯关进度、星星与徽章等）仅保存在您设备本地的应用存储空间中，不会上传，不会离开您的设备。卸载应用时数据随应用一并删除，我们无法访问也无法恢复。</p>
+
+      <h4>三、权限说明</h4>
+      <p>本应用未申请任何敏感权限：网络、位置、相机、麦克风、通讯录、短信、相册、外部存储、设备信息与标识符均不申请。应用内置 457 个朗读音频随安装包分发，播放全程在本地完成。</p>
+
+      <h4>四、第三方 SDK 说明</h4>
+      <p>本应用未集成任何第三方 SDK，包括推送、统计、广告、登录、支付、地图、定位、分享类 SDK，不存在第三方代码或插件收集个人信息的行为。</p>
+
+      <h4>五、未成年人使用</h4>
+      <p>本应用不联网、不收集任何数据，未成年人使用本应用不会产生任何个人信息处理行为。建议未成年人在监护人指导下使用。</p>
+
+      <h4>六、您的权利</h4>
+      <p>本应用不收集、不存储任何个人信息，我们不持有您的任何数据。您可通过系统设置中的应用管理清除本应用数据，或直接卸载应用，随时撤回同意并删除本地全部数据，删除后不可恢复。</p>
+      <p>如对个人信息保护有异议，可通过下方联系方式投诉举报，我们承诺在收到后 15 个工作日内受理并答复。</p>
+
+      <h4>七、政策更新</h4>
+      <p>若应用功能变化涉及个人信息处理，我们将在应用内及官方隐私政策页面同步更新并注明日期。完整版隐私政策见应用市场本应用详情页中的隐私政策网址。</p>
+
+      <h4>八、联系我们</h4>
+      <p>开发者：柳遥（个人开发者）。如对本政策有任何疑问，可通过应用市场本应用详情页展示的开发者联系方式与我们联系，我们将在 15 个工作日内答复。</p>
+
+      <p style="margin-top:14px;font-size:12px;color:#86868b">生效日期：2026 年 10 月 22 日</p>
+    </div>
+    <div class="pm-tip" id="pmTip">您需要同意本隐私政策才能使用本应用。若不同意，可直接关闭应用。</div>
+    <div class="pm-ft">
+      <button class="pm-btn pm-deny" id="pmDeny" type="button">不同意</button>
+      <button class="pm-btn pm-ok" id="pmOk" type="button">同意并继续</button>
+    </div>
   </div>
 </div>
 
-<!--pnid:AexYm423CKFmrqUMVeMNsH--><!-- 反馈提示 -->
-<div data-page-node-id="3tbuuZMzUs166qxYqWV2PP" class="feedback-toast" id="feedbackToast"></div>
+<script>
+(function () {
+  var 存储键 = "badi_privacy_agreed_v1";
+  var 已同意 = false;
+  try { 已同意 = localStorage.getItem(存储键) === "1"; } catch (e) { 已同意 = false; }
 
-<!--pnid:QEuaerVujK6LF0KZPciKz6--><!-- 主内容区 -->
-<div data-page-node-id="SeJCzKCDG8C3bbRXSdJ1Qc" class="main-content">
+  var 遮罩 = document.getElementById("pmMask");
+  if (!遮罩) { return; }
 
-  <!--pnid:1H6BBOI80lNoBgIgPDNOQ5--><!-- ===== 首页 ===== -->
-  <div data-page-node-id="sWDCg8rapimkzKO8vu2Opx" class="page active" id="page-home">
-    <!--pnid:EfjgXULnwGWfwre4vJrvSs--><!-- 首页：知识图谱学习进度（由 kgv统计() 填充，v2.74 起置顶） -->
+  if (已同意) {
+    if (遮罩.parentNode) { 遮罩.parentNode.removeChild(遮罩); }
+    return;
+  }
+
+  document.documentElement.style.overflow = "hidden";
+
+  var 提示 = document.getElementById("pmTip");
+  var 拒绝键 = document.getElementById("pmDeny");
+  var 同意键 = document.getElementById("pmOk");
+
+  拒绝键.addEventListener("click", function () {
+    提示.style.display = "block";
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    } catch (e) {}
+  });
+
+  同意键.addEventListener("click", function () {
+    try { localStorage.setItem(存储键, "1"); } catch (e) {}
+    document.documentElement.style.overflow = "";
+    if (遮罩.parentNode) { 遮罩.parentNode.removeChild(遮罩); }
+  });
+})();
+</script>
+<!-- ===== 隐私政策提示结束 ===== -->
+
+<!-- 星星计数器 -->
+<div class="star-counter" id="starCounter"><svg fill="#FFD700" height="20" viewBox="0 0 24 24" width="20"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span id="starNum">0</span></div>
+
+<!-- PC侧边栏 -->
+<nav class="sidebar">
+  <div class="logo"><svg fill="none" height="22" viewBox="0 0 24 24" width="22" style="margin-right:4px; vertical-align:middle"><path d="M3 12c0-1.5.5-3 1.5-4s2.5-1 3.5 0c.7.7 1 1.7 1.5 2.5.5-.8.8-1.8 1.5-2.5 1-1 2.5-1 3.5 0s1.5 2.5 1.5 4c0 2-1.5 3.5-3 4.5S11 18 9.5 19 6 17.5 5 16.5 3 14 3 12z" fill="#FF6B9D"/><path d="M12 5c0-1 .3-2 1-2.5s1.7-.3 2 .5c.2.5 0 1.2-.3 1.8-.3-.6-.5-1.3-1-1.8-.4.5-.6 1.2-1 1.8-.3-.6-.5-1.3-.7-1.8z" fill="#FFE66D"/><path d="M16 8c1-.5 2-.5 2.5 0s.5 1.5 0 2c-.3.3-.8.5-1.2.5.4 0 .9.2 1.2.5.5.5.5 1.5 0 2s-1.5.5-2.5 0" fill="#4ECDC4"/><path d="M8 8c-1-.5-2-.5-2.5 0s-.5 1.5 0 2c.3.3.8.5 1.2.5-.4 0-.9.2-1.2.5-.5.5-.5 1.5 0 2s1.5.5 2.5 0" fill="#95E67E"/></svg> 宝贝学习乐园</div>
+  <div class="nav-item active" data-page="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3zm0 2.84L18 11v7h-2v-5H8v5H6v-7l6-5.16z"/><path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z" opacity="0.9"/></svg></span>首页</div>
+  <div class="nav-item" data-page="alphabet"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg></span>英语岛</div>
+  <div class="nav-item" data-page="chinese"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2zm2.2-4h11.6l-1.1 3H7.3l-1.1-3zM12 4c2.6 0 4.8 1 5.9 2.7.8 1.2.9 2.6.4 3.9-.4-1.2-1.2-2.3-2.4-3.1C14.6 6.6 13.3 6.2 12 6.2S9.4 6.6 8.1 7.5C6.9 8.3 6.1 9.4 5.7 10.6c-.5-1.3-.4-2.7.4-3.9C7.2 5 9.4 4 12 4zm0 3.4c1.9 0 3.6.7 4.7 1.9-.9 1.5-2.7 2.5-4.7 2.5s-3.8-1-4.7-2.5c1.1-1.2 2.8-1.9 4.7-1.9z"/></svg></span>语文天地</div>
+  <div class="nav-item" data-page="number"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/><text fill="white" font-size="3.5" font-weight="bold" x="4.5" y="7.5">1</text><text fill="white" font-size="3.5" font-weight="bold" x="10.5" y="7.5">2</text><text fill="white" font-size="3.5" font-weight="bold" x="16.5" y="7.5">3</text><text fill="white" font-size="3.5" font-weight="bold" x="4.5" y="13.5">4</text><text fill="white" font-size="3.5" font-weight="bold" x="10.5" y="13.5">5</text><text fill="white" font-size="3.5" font-weight="bold" x="16.5" y="13.5">6</text><text fill="white" font-size="3.5" font-weight="bold" x="4.5" y="19.5">7</text><text fill="white" font-size="3.5" font-weight="bold" x="10.5" y="19.5">8</text><text fill="white" font-size="3.5" font-weight="bold" x="16.5" y="19.5">9</text></svg></span>数学城</div>
+  <div class="nav-item" data-page="logic"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" opacity="0.3"/><path d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5z"/><path d="M14 14h5v5h-5v-5z" fill="none" stroke="currentColor" stroke-dasharray="2 1" stroke-width="1.5"/></svg></span>科学</div>
+  <div class="nav-item" data-page="about"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.4c0-1.4 1.1-2.4 2.4-2.4 1.4 0 2.4 1 2.4 2.3 0 1.7-1.9 2-2.3 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2"/></svg></span>关于与帮助</div>
+</nav>
+
+<!-- 移动端顶部标题栏（v2.1 取消显示） -->
+
+<!-- 移动端底部Tab -->
+<div class="bottom-tabs">
+  <div class="tabs-inner">
+    <div class="tab-item active" data-page="home"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg></span>首页</div>
+    <div class="tab-item" data-page="alphabet"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg></span>英语</div>
+    <div class="tab-item" data-page="chinese"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2zm2.2-4h11.6l-1.1 3H7.3l-1.1-3zM12 4c2.6 0 4.8 1 5.9 2.7.8 1.2.9 2.6.4 3.9-.4-1.2-1.2-2.3-2.4-3.1C14.6 6.6 13.3 6.2 12 6.2S9.4 6.6 8.1 7.5C6.9 8.3 6.1 9.4 5.7 10.6c-.5-1.3-.4-2.7.4-3.9C7.2 5 9.4 4 12 4zm0 3.4c1.9 0 3.6.7 4.7 1.9-.9 1.5-2.7 2.5-4.7 2.5s-3.8-1-4.7-2.5c1.1-1.2 2.8-1.9 4.7-1.9z"/></svg></span>语文</div>
+    <div class="tab-item" data-page="number"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg></span>数字</div>
+    <div class="tab-item" data-page="logic"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5z"/><path d="M14 14h5v5h-5v-5z" fill="none" stroke="currentColor" stroke-dasharray="2 1" stroke-width="1.5"/></svg></span>科学</div>
+    <div class="tab-item" data-page="about"><span class="tab-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.4c0-1.4 1.1-2.4 2.4-2.4 1.4 0 2.4 1 2.4 2.3 0 1.7-1.9 2-2.3 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2"/></svg></span>关于</div>
+  </div>
+</div>
+
+<!-- 反馈提示 -->
+<div class="feedback-toast" id="feedbackToast"></div>
+
+<!-- 主内容区 -->
+<div class="main-content">
+
+  <!-- ===== 首页 ===== -->
+  <div class="page active" id="page-home">
+    <!-- 首页：知识图谱学习进度（由 kgv统计() 填充，v2.74 起置顶） -->
     <div class="kgv-stat" id="kgvStat" style="border-radius:18px; margin-bottom:14px;"></div>
-    <div data-page-node-id="pa1at0DlPLltPtbvZQYJKK" class="stats-grid">
-      <div data-page-node-id="aIz1pUxeRu0Gob03bRnZAb" class="stat-card">
-        <div data-page-node-id="KPf9Z1W8qHwF7YniLXIm61" class="stat-icon"><svg data-page-node-id="KepEjloMNqE9ByBJZN5roi" fill="#FFD700" height="32" viewBox="0 0 24 24" width="32"><path data-page-node-id="gXzrE3OCECyQbsIaILRUTE" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-        <div data-page-node-id="3ATZpgo5UFlSdkBFQkOp4e" class="stat-num" id="homeStars"><!--pnid:ABiQPChcsCJ0AvFgc3zNnD-->0</div>
-        <div data-page-node-id="hXNpYLYJm4KMW2fJFSs06v" class="stat-label"><!--pnid:nX60fO9RcYtVzkHV9TrijC-->获得星星</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><svg fill="#FFD700" height="32" viewBox="0 0 24 24" width="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="stat-num" id="homeStars">0</div>
+        <div class="stat-label">获得星星</div>
       </div>
-      <div data-page-node-id="5cmvsIrg5YOMlQzcUoD7jB" class="stat-card">
-        <div data-page-node-id="bHpEtYhyv21nvdgFmSTASB" class="stat-icon"><svg data-page-node-id="2yhyl3jJM6n6gLcW3I64jL" fill="#FF6B9D" height="32" viewBox="0 0 24 24" width="32"><path data-page-node-id="OVgRHFMsumLxm0LEH4X6ua" d="M5 16h3v4H5v-4zm5-5h3v9h-3v-9zm5-4h3v13h-3V7z"/><path data-page-node-id="zvSxahPbXkp7g0rkMkmMXS" d="M3 21h18" stroke="#FF6B9D" stroke-linecap="round" stroke-width="2"/></svg></div>
-        <div data-page-node-id="QANFEjvMibnVx7QBsm8fQs" class="stat-num" id="homeLevels"><!--pnid:EgEjf0087HoFrqUmVEUmi0-->0</div>
-        <div data-page-node-id="7VI8gepX2UGGjTJW3uTdYi" class="stat-label"><!--pnid:1gSiF5uEc6vB69GMlq7miL-->通过关卡</div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg fill="#FF6B9D" height="32" viewBox="0 0 24 24" width="32"><path d="M5 16h3v4H5v-4zm5-5h3v9h-3v-9zm5-4h3v13h-3V7z"/><path d="M3 21h18" stroke="#FF6B9D" stroke-linecap="round" stroke-width="2"/></svg></div>
+        <div class="stat-num" id="homeLevels">0</div>
+        <div class="stat-label">通过关卡</div>
       </div>
-      <div data-page-node-id="D21lE8Xm3HWLR68LKCblQH" class="stat-card">
-        <div data-page-node-id="JhlOAXzBPkExmw8awGyUcS" class="stat-icon"><svg data-page-node-id="HNujHkM7upVqCG8i2bbBkV" fill="#C47AFF" height="32" viewBox="0 0 24 24" width="32"><path data-page-node-id="15F7BhMbnmVlDacjZtHBTJ" d="M12 2C9 2 7 4 7 6.5c0 2 1.5 3.5 3 4.5v1H9v2h6v-2h-1v-1c1.5-1 3-2.5 3-4.5C17 4 15 2 12 2z"/><path data-page-node-id="v5iaK8LbcDk4BWuBQGb0Vb" d="M9 16h6v2H9v-2zm1 3h4v2h-4v-2z" fill="#C47AFF"/></svg></div>
-        <div data-page-node-id="rk7ymUhjAjJeZXOylo3hkQ" class="stat-num" id="homeBadges"><!--pnid:eTUc9KCRlQtp50If8vyKOz-->0</div>
-        <div data-page-node-id="web1EB0VXHehj5YM4JKPWH" class="stat-label"><!--pnid:CCmiXfgKuEWxVOY1Yypxm0-->获得徽章</div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg fill="#C47AFF" height="32" viewBox="0 0 24 24" width="32"><path d="M12 2C9 2 7 4 7 6.5c0 2 1.5 3.5 3 4.5v1H9v2h6v-2h-1v-1c1.5-1 3-2.5 3-4.5C17 4 15 2 12 2z"/><path d="M9 16h6v2H9v-2zm1 3h4v2h-4v-2z" fill="#C47AFF"/></svg></div>
+        <div class="stat-num" id="homeBadges">0</div>
+        <div class="stat-label">获得徽章</div>
       </div>
-      <div data-page-node-id="Gn2QqQzlZhOOyAWqgzfjKY" class="stat-card">
-        <div data-page-node-id="SVh2oQ5ELtx9BAdNH72w1s" class="stat-icon"><svg data-page-node-id="Y1eGIpXP2WvzZYEADNJ8Up" fill="#4ECDC4" height="32" viewBox="0 0 24 24" width="32"><path data-page-node-id="8KasrMdm8LuagprKikFB0K" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path data-page-node-id="1su51xLvDb5t6TgPPc8vel" d="M14 2v6h6M8 13h8M8 17h5" fill="none" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg></div>
-        <div data-page-node-id="t468NsDcOBnfTbWtVbJohY" class="stat-num" data-sp-bindable="database" data-sp-database-id="PCfd5U3qF19GRJCCbVecnG" id="homeQuestions"><!--pnid:iWtTZwbLVrZ9ljJXhDbhVG-->0</div>
-        <div data-page-node-id="TeGG9aFLLzvhff1bsaGagh" class="stat-label"><!--pnid:q1ymL83PcjlLVhDPT5t80X-->答对题目</div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg fill="#4ECDC4" height="32" viewBox="0 0 24 24" width="32"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M8 13h8M8 17h5" fill="none" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg></div>
+        <div class="stat-num" data-sp-bindable="database" data-sp-database-id="PCfd5U3qF19GRJCCbVecnG" id="homeQuestions">0</div>
+        <div class="stat-label">答对题目</div>
       </div>
     </div>
-    <!--pnid:EfjgXULnwGWfwre4vJrvSs--><!-- 首页入口：闯关冒险 + 知识图谱 -->
-    <div data-page-node-id="ddPBSgHHP8aaeh9ZKqqaEG" class="module-grid">
-      <div data-page-node-id="jqS8WGALHTY9rWgl9tr0mD" class="module-card" onclick="switchPage('adventure')">
-        <div data-page-node-id="xnYETaLeTBdKaARuNEsUeF" class="mc-icon" style="background:linear-gradient(135deg,#C47AFF,#A855F7)"><svg data-page-node-id="UgIVdkEftxscS2N5hcXgR0" viewBox="0 0 24 24"><path data-page-node-id="hUSQrvx345oPkpvif0fQx3" d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle data-page-node-id="ZG3VKNlhjz610K9gsN2LiB" cx="9" cy="10" fill="white" r="1.5"/><circle data-page-node-id="9twW9FwTNngGpwVtSKGOM6" cx="15" cy="10" fill="white" r="1.5"/><path data-page-node-id="bFW8xWbg7Tl3lOG4gibDnY" d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg></div>
-        <div data-page-node-id="jXOn5IRjW3z1AMjT9hCkWC" class="mc-text"><h3 data-page-node-id="zwhKd3UyKk54ZhwDM28lLh" class="i18n-module" data-key="modAdventure"><!--pnid:6LIWXx4hJk1GmEB7ydHmbr-->闯关冒险</h3><p data-page-node-id="b9W6oM7uZ4UFCdfpaOcABM" class="i18n-module-desc" data-key="modAdventureDesc"><!--pnid:0YWUzwGnjSdi0iaUL3g66X-->综合闯关赢星星</p></div>
+    <!-- 首页入口：闯关冒险 + 知识图谱 -->
+    <div class="module-grid">
+      <div class="module-card" onclick="switchPage('adventure')">
+        <div class="mc-icon" style="background:linear-gradient(135deg,#C47AFF,#A855F7)"><svg viewBox="0 0 24 24"><path d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle cx="9" cy="10" fill="white" r="1.5"/><circle cx="15" cy="10" fill="white" r="1.5"/><path d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg></div>
+        <div class="mc-text"><h3 class="i18n-module" data-key="modAdventure">闯关冒险</h3><p class="i18n-module-desc" data-key="modAdventureDesc">综合闯关赢星星</p></div>
       </div>
       <div class="module-card" onclick="switchPage('graph')">
         <div class="mc-icon" style="background:linear-gradient(135deg,#5B8DEF,#7FB0FF)"><svg viewBox="0 0 24 24"><path d="M12 2.5a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zM5 16.3a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zM19 16.3a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z"/><path d="M12 8.2v3.4M11.2 12.2l-4.9 4M12.8 12.2l4.9 4" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg></div>
@@ -2314,6 +2482,11 @@ body {
       </div>
     </div>
 
+    <!-- v2.79：关于与帮助入口（含未成年人保护与投诉举报渠道） -->
+    <div class="about-entry" onclick="switchPage('about')">
+      <span>关于与帮助 · 投诉与举报</span>
+      <span class="arrow">&#8250;</span>
+    </div>
 
   </div>
   <!-- ===== 知识图谱 v2.6（ECharts 关系图：科目/年级筛选 + 搜索 + 四科四象限 + 右侧进度与详情） ===== -->
@@ -2366,43 +2539,43 @@ body {
     </div>
   </div>
 
-  <div data-page-node-id="5jh2ge4MS1OqGvFGMjUlmQ" class="page" id="page-alphabet">
-    <h2 data-page-node-id="XG0aXkUWvE4eXZgLC7KMi9" class="section-title"><svg data-page-node-id="MD7zGRowtwDgIlBtosMiYX" fill="#FF6B9D" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path data-page-node-id="4zw5c9TFMSfIkX4ojwpcH9" d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg><!--pnid:4w5w5j8AhWjlTZQVj9B6MY--> 英语岛</h2>
-    <div data-page-node-id="BIAUxaLGRzdSUYmEJLnOAi" class="sub-tabs">
-      <button data-page-node-id="Fwz8ULVjjU8gXv7GJgdqXB" class="sub-tab active" data-subtab="alpha-match"><!--pnid:Tem4Q2nbCRAs9bsHR2ADW8-->配对游戏</button>
-      <button data-page-node-id="IeyR64gu1xGkhPVgaeoX6U" class="sub-tab" data-subtab="alpha-phonics"><!--pnid:Q6nzkB0eUo7zj0lGrs5XRH-->自然拼读</button>
-      <button data-page-node-id="P9YnoamvFN7fkWou8AtBuP" class="sub-tab" data-subtab="alpha-listen"><!--pnid:KkQQLMbcOGq7pHqcVSFLFH-->英译中</button>
+  <div class="page" id="page-alphabet">
+    <h2 class="section-title"><svg fill="#FF6B9D" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg> 英语岛</h2>
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-subtab="alpha-match">配对游戏</button>
+      <button class="sub-tab" data-subtab="alpha-phonics">自然拼读</button>
+      <button class="sub-tab" data-subtab="alpha-listen">英译中</button>
       <button class="sub-tab" data-subtab="alpha-word">听音选词</button>
     </div>
-    <!--pnid:TcIRydqXQkMxciMBYo5a9R--><!-- 配对游戏 -->
-    <div data-page-node-id="1YRrKVq4I7t52qdRzDx80k" id="alpha-match" class="sub-page">
-      <div data-page-node-id="RB3PX1oS6Ox7HHTq8F3N52" class="match-game">
-        <p data-page-node-id="Thumui1hW4Ho2fDzaCTVaw" style="color:#666; margin-bottom:12px"><!--pnid:RtYC3jhIjKGb3CXUkWlSFE-->找出大写字母对应的小写字母 👇</p>
-        <div data-page-node-id="rQgdpEMaTPrYjOTtv6nZxY" class="match-question">
-          <div data-page-node-id="ZDCBYkWzx4d0sIhDvfERnC" class="big-letter" id="matchLetter"><!--pnid:Jf9qcie43J4CAhD7DrIzjN-->A</div>
+    <!-- 配对游戏 -->
+    <div id="alpha-match" class="sub-page">
+      <div class="match-game">
+        <p style="color:#666; margin-bottom:12px">找出大写字母对应的小写字母 👇</p>
+        <div class="match-question">
+          <div class="big-letter" id="matchLetter">A</div>
         </div>
-        <div data-page-node-id="6j6f9SYzw88IBq2r0ukasT" class="match-options" id="matchOptions"></div>
+        <div class="match-options" id="matchOptions"></div>
         <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
-          <button data-page-node-id="YhYu3lDLl8zQSPijTZ0Md2" class="next-btn prev-btn" onclick="prevMatchQuestion()" style="background:var(--blue); flex:1; max-width:170px;"><!--pnid:VnZiStPTYpcmRsYvuyhn8x--> 上一题</button>
+          <button class="next-btn prev-btn" onclick="prevMatchQuestion()" style="background:var(--blue); flex:1; max-width:170px;"> 上一题</button>
           <button class="next-btn" onclick="generateMatchQuestion()" style="flex:1; max-width:170px;">下一题</button>
         </div>
       </div>
     </div>
-    <!--pnid:z89bD8VsiUfA5nBXodYq3Y--><!-- 自然拼读 -->
-    <div data-page-node-id="z0ZvX8mpYZ5RMxcwTlMDcO" id="alpha-phonics" class="sub-page" style="display:none">
-      <p data-page-node-id="zlNLs65nrEi5XmJOpYj4z2" style="color:#666; margin-bottom:16px"><!--pnid:krkpq3T7a0U9kxKvEgWFLU-->点击卡片，听一听字母的常见发音和例词 🗣️</p>
-      <div data-page-node-id="7TLfS1Ro6cGREA6ut2QAQV" class="phonics-grid" id="phonicsGrid"></div>
+    <!-- 自然拼读 -->
+    <div id="alpha-phonics" class="sub-page" style="display:none">
+      <p style="color:#666; margin-bottom:16px">点击卡片，听一听字母的常见发音和例词 🗣️</p>
+      <div class="phonics-grid" id="phonicsGrid"></div>
     </div>
-    <!--pnid:SjsPw3G504JMnRtmIlA1YR--><!-- 英译中（原看词选图：题面英文单词，选项为中文） -->
-    <div data-page-node-id="Zl9wE46sYITOkhBGniMMd6" id="alpha-listen" class="sub-page" style="display:none">
-      <div data-page-node-id="z1DAjdFtitTJZZZ19c8NFD" class="calc-area">
+    <!-- 英译中（原看词选图：题面英文单词，选项为中文） -->
+    <div id="alpha-listen" class="sub-page" style="display:none">
+      <div class="calc-area">
         <p style="color:#666; margin-bottom:14px">选出下面单词的中文意思</p>
-        <button data-page-node-id="LmS8gmK66S1fxSrkjC5jZD" id="listenWordBtn" class="next-btn" onclick="replayListenWord()" style="background:var(--blue); margin-bottom:20px; font-size:30px; padding:14px 44px"><!--pnid:rK7GAGyCUXfq3V0woulyEr--> 单词</button>
-        <div data-page-node-id="wk1mfJGaCFzjOzw21LVIYj" class="word-options" id="listenOptions"></div>
-        <div data-page-node-id="OgjdqFALq1V9tJUpkvQjiG" id="listenAnswer" style="margin-top:16px; min-height:34px; font-size:22px; color:var(--purple)"></div>
+        <button id="listenWordBtn" class="next-btn" onclick="replayListenWord()" style="background:var(--blue); margin-bottom:20px; font-size:30px; padding:14px 44px"> 单词</button>
+        <div class="word-options" id="listenOptions"></div>
+        <div id="listenAnswer" style="margin-top:16px; min-height:34px; font-size:22px; color:var(--purple)"></div>
         <div style="display:flex; gap:12px; justify-content:center;">
           <button class="next-btn prev-btn" onclick="prevListenQuestion()" style="background:var(--blue); flex:1; max-width:170px;">上一题</button>
-          <button data-page-node-id="bHz7DM2DfzWUHceGCUAsLQ" class="next-btn" onclick="generateListenQuestion()" style="flex:1; max-width:170px;"><!--pnid:slc66t3bjR5xMPaN1emCGJ-->下一题</button>
+          <button class="next-btn" onclick="generateListenQuestion()" style="flex:1; max-width:170px;">下一题</button>
         </div>
       </div>
     </div>
@@ -2447,79 +2620,79 @@ body {
     </div>
   </div>
 
-  <!--pnid:qbGlkfteIEJFsRk6AvSjEo--><!-- ===== 数学城 ===== -->
-  <div data-page-node-id="mK4LwCZabeFr1X6eba6GA2" class="page" id="page-number">
-    <h2 data-page-node-id="I22BnHzA4DQ5mwMdNX5ZlL" class="section-title"><svg data-page-node-id="WVKbeBBeodThdaXj99XSdp" fill="#FFE66D" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path data-page-node-id="0UlyJRP0nwGZs5ibNiJeAd" d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg><!--pnid:BOiwA4EFuhd2v86h8pYeQC--> 数学城</h2>
-    <div data-page-node-id="9CSHPBDIVyVF2cAMn8PdIG" class="sub-tabs">
-      <button data-page-node-id="ne5K5a3KeMl53mEKECdTDL" class="sub-tab active" data-subtab="num-calc"><!--pnid:wN3cXy8wtvA729kGNmghAa-->口算练习</button>
-      <button data-page-node-id="BPmSmKg0DBBTMe084UcFtT" class="sub-tab" data-subtab="num-mul"><!--pnid:lgemApUeHOp9h5Y5qEg46x-->乘除口诀</button>
-      <button data-page-node-id="knsvz2hNOCAkh53QZVZ6YL" class="sub-tab" data-subtab="num-sudoku"><!--pnid:k2AECBR5ETIH7Htm0ilZeR-->数独训练</button>
-      <button data-page-node-id="gjULcpSbj6phRA0cWt42oA" class="sub-tab" data-subtab="num-pattern"><!--pnid:uxY8Nu4LHwxFm7nYhfq3fG-->找规律</button>
-      <button data-page-node-id="7UUV8VIEpNwFqU9ZbqWfeF" class="sub-tab" data-subtab="num-sort"><!--pnid:yod0rBiCAVtBbmEDNwgKpA-->排序题</button>
+  <!-- ===== 数学城 ===== -->
+  <div class="page" id="page-number">
+    <h2 class="section-title"><svg fill="#FFE66D" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg> 数学城</h2>
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-subtab="num-calc">口算练习</button>
+      <button class="sub-tab" data-subtab="num-mul">乘除口诀</button>
+      <button class="sub-tab" data-subtab="num-sudoku">数独训练</button>
+      <button class="sub-tab" data-subtab="num-pattern">找规律</button>
+      <button class="sub-tab" data-subtab="num-sort">排序题</button>
     </div>
-    <!--pnid:KIPKZcI2BL4bp3PAgGYjM7--><!-- 数独训练 -->
-    <div data-page-node-id="3RPFupWqTWVak8SV1aquvr" id="num-sudoku" class="sub-page" style="display:none">
-      <div data-page-node-id="and5OUncH7ZniVchNd6icw" class="calc-area">
+    <!-- 数独训练 -->
+    <div id="num-sudoku" class="sub-page" style="display:none">
+      <div class="calc-area">
         <div class="sudoku-layout">
           <div class="sudoku-left">
-            <div data-page-node-id="54OapLoiUcHVokIB9XweZX" class="sudoku-board" id="sudokuBoard"></div>
+            <div class="sudoku-board" id="sudokuBoard"></div>
           </div>
           <div class="sudoku-right">
             <p class="sudoku-tip">把数字拖进空格（也可以点格子切换数字）</p>
-            <div data-page-node-id="6kuPuDZRH1AY0tozsh5Sd9" class="sudoku-pool" id="sudokuPool"><!-- 数字池由 JS 按当前数字组动态渲染 --></div>
-            <div data-page-node-id="wEWxxBxsaSY0SAegsnqWBZ" id="sudokuMsg" style="min-height:34px; font-size:17px; color:var(--purple)"></div>
+            <div class="sudoku-pool" id="sudokuPool"><!-- 数字池由 JS 按当前数字组动态渲染 --></div>
+            <div id="sudokuMsg" style="min-height:34px; font-size:17px; color:var(--purple)"></div>
             <button class="next-btn" onclick="hintSudoku()" style="background:var(--green);">提示一下</button>
             <div style="display:flex; gap:10px;">
               <button class="next-btn" onclick="resetSudoku()" style="background:var(--yellow); color:#333; flex:1;">重置</button>
-              <button data-page-node-id="f4z55jEa9wKHBTsl0uf3sZ" class="next-btn" onclick="generateSudoku()" style="flex:1;"><!--pnid:RpDew3s8wJOdzV7calR0OA-->换一题</button>
+              <button class="next-btn" onclick="generateSudoku()" style="flex:1;">换一题</button>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <!--pnid:YCcEjoG862oaR0tzqAEXvl--><!-- 乘除口诀（乘法口诀 + 除法口诀合并） -->
-    <div data-page-node-id="kKjIw3BTaaVquLNOCGSrDE" id="num-mul" class="sub-page" style="display:none">
-      <div data-page-node-id="YWt4StpZkEQYonHa5pgV05" class="calc-area">
-        <div data-page-node-id="JegBpLwLwSS2GyJqaVzhxB" class="calc-question" id="mulQuestion"><!--pnid:pBAdgFLbgR9Yj2n1MOmOBf-->6 × 7 = ?</div>
-        <div data-page-node-id="nhYMrrj6p2IaN9qSQq18Pq" class="calc-options" id="mulOptions"></div>
+    <!-- 乘除口诀（乘法口诀 + 除法口诀合并） -->
+    <div id="num-mul" class="sub-page" style="display:none">
+      <div class="calc-area">
+        <div class="calc-question" id="mulQuestion">6 × 7 = ?</div>
+        <div class="calc-options" id="mulOptions"></div>
         <div style="display:flex; gap:12px; justify-content:center; margin-top:16px;">
           <button class="next-btn prev-btn" onclick="prevMulQuestion()" style="background:var(--blue); flex:1; max-width:170px;">上一题</button>
-          <button data-page-node-id="Si1vbI3u9GgmhSvwruC3Hp" class="next-btn" onclick="generateMulQuestion()" style="flex:1; max-width:170px;"><!--pnid:qQqb5XOb3HjMt9fiGttx2u-->下一题</button>
+          <button class="next-btn" onclick="generateMulQuestion()" style="flex:1; max-width:170px;">下一题</button>
         </div>
       </div>
     </div>
-    <!--pnid:aEIHbpAYXpmUtxQXHsEVzl--><!-- 口算练习 -->
-    <div data-page-node-id="K3OG41GkD4CqgKnoy3Fb2L" id="num-calc" class="sub-page">
-      <div data-page-node-id="q2YKDKQMXJ47hSgKp4KN8M" class="calc-area">
+    <!-- 口算练习 -->
+    <div id="num-calc" class="sub-page">
+      <div class="calc-area">
         <div class="calc-vlayout">
           <div class="calc-vleft" id="calcVertical"></div>
           <div class="calc-vright">
-            <div data-page-node-id="IspgDcgQF2ZQSWXBPbvfqL" class="calc-options" id="calcOptions"></div>
+            <div class="calc-options" id="calcOptions"></div>
           </div>
         </div>
         <div style="display:flex; gap:12px; justify-content:center; margin-top:16px;">
           <button class="next-btn prev-btn" onclick="prevCalcQuestion()" style="background:var(--blue); flex:1; max-width:170px;">上一题</button>
-          <button data-page-node-id="vmmF0uICODBMkVCI3PQAxP" class="next-btn" onclick="generateCalcQuestion()" style="flex:1; max-width:170px;"><!--pnid:G4zZ052Ct8qlOfKIhmnCSq-->下一题</button>
+          <button class="next-btn" onclick="generateCalcQuestion()" style="flex:1; max-width:170px;">下一题</button>
         </div>
       </div>
     </div>
     <!-- 找规律（v2.75 从逻辑挑战迁入数学城） -->
-    <div data-page-node-id="a4KOaeiOVeqtnweWq62g91" id="num-pattern" class="sub-page" style="display:none">
-      <div data-page-node-id="KQwjysR61vk6CHx72E9g77" class="logic-card" id="patternCard"></div>
+    <div id="num-pattern" class="sub-page" style="display:none">
+      <div class="logic-card" id="patternCard"></div>
     </div>
     <!-- 排序题（v2.75 从逻辑挑战迁入数学城） -->
-    <div data-page-node-id="F126dOjzpd6cF6nZbgrdFn" id="num-sort" class="sub-page" style="display:none">
-      <div data-page-node-id="sukk1fqBg178g2oawPzcud" class="logic-card" id="sortCard"></div>
+    <div id="num-sort" class="sub-page" style="display:none">
+      <div class="logic-card" id="sortCard"></div>
     </div>
   </div>
 
-  <!--pnid:LbgOYfcQ4p8crKJEYKZqSq--><!-- ===== 科学（v2.75：原逻辑挑战，改为科学科目；找规律与排序题已迁入数学城） ===== -->
-  <div data-page-node-id="099LgtrTyDM3i1T2wYARWq" class="page" id="page-logic">
-    <h2 data-page-node-id="y0xWko0mVGX5HmZrYddRpw" class="section-title"><svg fill="#3FA9F5" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6" transform="rotate(120 12 12)"/></svg><!--pnid:Rpl2HrKrj5sWZFOD8EbvJh--> 科学</h2>
-    <div data-page-node-id="HUVW5bLG7ldI2trbViFfsy" class="sub-tabs">
-      <button data-page-node-id="gjULcpSbj6phRA0cWt42oA" class="sub-tab active" data-subtab="science-quiz"><!--pnid:uxY8Nu4LHwxFm7nYhfq3fG-->科学问答</button>
-      <button data-page-node-id="HZyAS7g762p8s2HxKQCBZ9" class="sub-tab" data-subtab="logic-pair"><!--pnid:fM0y7hwO4HMIZTMuXlgOjy-->识别分类</button>
-      <button data-page-node-id="7UUV8VIEpNwFqU9ZbqWfeF" class="sub-tab" data-subtab="science-judge"><!--pnid:yod0rBiCAVtBbmEDNwgKpA-->真假判断</button>
+  <!-- ===== 科学（v2.75：原逻辑挑战，改为科学科目；找规律与排序题已迁入数学城） ===== -->
+  <div class="page" id="page-logic">
+    <h2 class="section-title"><svg fill="#3FA9F5" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.4" fill="none" stroke="#3FA9F5" stroke-width="1.6" transform="rotate(120 12 12)"/></svg> 科学</h2>
+    <div class="sub-tabs">
+      <button class="sub-tab active" data-subtab="science-quiz">科学问答</button>
+      <button class="sub-tab" data-subtab="logic-pair">识别分类</button>
+      <button class="sub-tab" data-subtab="science-judge">真假判断</button>
       <button class="sub-tab" data-subtab="science-match">科学配对</button>
     </div>
     <!-- 科学问答（10 关，题库见 science-bank.js） -->
@@ -2527,8 +2700,8 @@ body {
       <div class="logic-card" id="scienceCard"></div>
     </div>
     <!-- 识别分类（原图形配对，v2.75 内容改为科学分类） -->
-    <div data-page-node-id="fF4nXxStjcN9hMYtLMkh2K" id="logic-pair" class="sub-page" style="display:none">
-      <div data-page-node-id="qT4FQjxSlnjJBlhm32puhS" class="logic-card" id="pairCard"></div>
+    <div id="logic-pair" class="sub-page" style="display:none">
+      <div class="logic-card" id="pairCard"></div>
     </div>
     <!-- 真假判断（对 / 错，题库见 science-bank.js） -->
     <div id="science-judge" class="sub-page" style="display:none">
@@ -2540,26 +2713,89 @@ body {
     </div>
   </div>
 
-  <!--pnid:LGgyPeEBsXYhF3vZ2PGu4V--><!-- ===== 闯关冒险 ===== -->
-  <div data-page-node-id="JAKLcxaCP8tgndp1NLmz5k" class="page" id="page-adventure">
-    <h2 data-page-node-id="LyRtQp6vHPQLg9UW3XTAHV" class="section-title"><svg data-page-node-id="urHILYTuJ9hpfm1eGdeahB" fill="#C47AFF" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path data-page-node-id="U3xCp3YfpYa5OZ34woLDsa" d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle data-page-node-id="hXcgzfyXAUt7fqWoPkceY4" cx="9" cy="10" fill="white" r="1.5"/><circle data-page-node-id="GQRET6rkW6zZk1Xd9XJ6ZE" cx="15" cy="10" fill="white" r="1.5"/><path data-page-node-id="ypL4v0yYfdhcxxmeuVnznd" d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg><!--pnid:n6GIEg2OuZSekVD0I3mkak--> 闯关冒险</h2>
-    <div data-page-node-id="MZJnylRsWAkWvRIGXcznVx" class="adventure-header">
+  <!-- ===== 闯关冒险 ===== -->
+  <div class="page" id="page-adventure">
+    <h2 class="section-title"><svg fill="#C47AFF" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle cx="9" cy="10" fill="white" r="1.5"/><circle cx="15" cy="10" fill="white" r="1.5"/><path d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg> 闯关冒险</h2>
+    <div class="adventure-header">
       <div class="adv-head-row">
         <div class="level-info" id="advLevelInfo">第 1 关</div>
         <div class="adv-head-right" id="advHeadRight">已答 0/5 · 答对 0（过关需 3）</div>
       </div>
-      <div data-page-node-id="qW0Tqk5nSkQKtPDzRE1O77" class="progress-bar"><div data-page-node-id="19JXD1UO5LFbIBrqk30Yoi" class="progress-fill" id="advProgressBar" style="width:0%"></div></div>
+      <div class="progress-bar"><div class="progress-fill" id="advProgressBar" style="width:0%"></div></div>
       <div class="adv-head-tip" id="advHeadTip">每关 5 题，答对 3 题即可过关</div>
     </div>
-    <div data-page-node-id="6Miv8y3qEXBGGkcGIIUb1R" class="adventure-question" id="advQuestion">
-      <div data-page-node-id="EdcLP6cZKRU6iGpqQarNBu" class="q-text" id="advQText"><!--pnid:n3VtzikavhPLDTzW7XSVSc-->准备好了吗？点击开始闯关！</div>
-      <div data-page-node-id="T7ZmCFGMdoFxRpOKf3B9bo" class="adventure-options" id="advOptions"></div>
-      <button data-page-node-id="ikjmKC9rn9pCjQCEU0KWfE" class="next-btn" id="advStartBtn" onclick="startAdventure()"><!--pnid:fEx6dj3EdmWyL8IIAXAoWX-->开始闯关</button>
+    <div class="adventure-question" id="advQuestion">
+      <div class="q-text" id="advQText">准备好了吗？点击开始闯关！</div>
+      <div class="adventure-options" id="advOptions"></div>
+      <button class="next-btn" id="advStartBtn" onclick="startAdventure()">开始闯关</button>
     </div>
-    <!--pnid:RPIqE01LYSB2xRR1KZfGQZ--><!-- 成就墙 -->
-    <div data-page-node-id="SZ9vmPww7jSekId9yZ5YDZ" class="badge-wall">
-      <h3 data-page-node-id="UhAr83IjKeO5YgCDMYG1Bg" style="font-size:20px"><svg data-page-node-id="NR9H4sxMW1N3XTUaI65THK" fill="#FFD700" height="22" viewBox="0 0 24 24" width="22" style="vertical-align:middle"><path data-page-node-id="fAuL9Tym4CMDrRVRN3XGOZ" d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 14.2l-4.8 2.4.9-5.3L4.3 7.6l5.3-.8L12 2z"/><path data-page-node-id="1LjGA8qg1yhUTmd23KfcGU" d="M7 18l1-2h8l1 2H7zm2 1h6v2H9v-2z" fill="#FF6B9D"/></svg><!--pnid:YMDjVNr0Vi6BUh1pRDNKJw--> 成就墙</h3>
-      <div data-page-node-id="STduFqhhkgixWUcvTYNLwW" class="badge-grid" id="badgeGrid"></div>
+    <!-- 成就墙 -->
+    <div class="badge-wall">
+      <h3 style="font-size:20px"><svg fill="#FFD700" height="22" viewBox="0 0 24 24" width="22" style="vertical-align:middle"><path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 14.2l-4.8 2.4.9-5.3L4.3 7.6l5.3-.8L12 2z"/><path d="M7 18l1-2h8l1 2H7zm2 1h6v2H9v-2z" fill="#FF6B9D"/></svg> 成就墙</h3>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== 关于与帮助（v2.79：未成年人保护、投诉举报渠道、隐私政策全文） ===== -->
+  <div class="page" id="page-about">
+    <h2 class="section-title">关于与帮助</h2>
+
+    <div class="about-card">
+      <h3>应用信息</h3>
+      <p><strong>应用名称：</strong>宝贝学习乐园</p>
+      <p><strong>当前版本：</strong>v2.79</p>
+      <p><strong>开发者：</strong>柳遥（个人开发者）</p>
+      <p><strong>包名：</strong>com.badi.learningpark</p>
+      <p><strong>应用类型：</strong>单机离线应用，不申请网络权限</p>
+    </div>
+
+    <div class="about-card">
+      <h3>未成年人保护</h3>
+      <p>本应用内容全部内置于安装包并经人工核验，不含任何广告、外部链接、付费项目、社交聊天或用户发布内容功能，为未成年人提供安全的使用环境。</p>
+      <p>应用不申请网络权限，不收集、不存储、不上传任何个人信息，未成年人使用本应用不会产生个人信息处理行为。建议未成年人在监护人指导下使用。</p>
+    </div>
+
+    <div class="about-card">
+      <h3>投诉与举报</h3>
+      <p>如您发现应用中存在任何不当内容、功能异常或其他问题，可通过以下渠道向我们举报，我们承诺及时受理并处理：</p>
+      <p><strong>举报邮箱：</strong><a href="mailto:2057792053@qq.com">2057792053@qq.com</a></p>
+      <p><strong>举报电话：</strong><a href="tel:18671952770">18671952770</a></p>
+      <p><strong>受理范围：</strong>内容不当、功能异常、使用问题、其他投诉与建议</p>
+      <p><strong>处理时限：</strong>收到举报后 15 个工作日内受理并答复处理结果</p>
+      <p>我们会对举报人信息严格保密并作匿名化处理，对举报内容及时核实处置。</p>
+    </div>
+
+    <div class="about-card">
+      <h3>隐私政策</h3>
+      <p><strong>核心承诺：</strong>本应用纯离线运行，不联网、不收集、不存储、不上传、不共享任何个人信息。</p>
+      <p>您可随时通过清除应用数据或卸载应用删除全部本地数据，撤回对本政策的同意。</p>
+      <details>
+        <summary>查看隐私政策全文</summary>
+        <div class="policy-full">
+          <p>开发者（运营者）：柳遥（个人开发者）　应用名称：宝贝学习乐园　应用包名：com.badi.learningpark</p>
+          <p>更新日期：2026 年 10 月 22 日　　生效日期：2026 年 10 月 22 日　　适用版本：v2.78 及以后版本</p>
+          <h4>一、我们不收集任何个人信息</h4>
+          <p>本应用由开发者柳遥独立开发并运营，为纯离线应用。本应用未申请网络访问权限（INTERNET 权限），技术上不具备向任何服务器发送数据的能力；不收集姓名、手机号、身份证号、位置、通讯录、短信、相册、相机、麦克风等任何个人或设备信息；不读取设备标识符（IMEI、Android ID、OAID、MAC 地址等）；不要求注册账号，无登录功能；不含任何广告、统计、追踪组件。</p>
+          <h4>二、数据如何存储</h4>
+          <p>学习进度（答题记录、掌握知识点、闯关进度、星星与徽章等）仅保存在您设备本地的应用存储空间中，不会上传，不会离开您的设备。卸载应用时，这些数据随应用一并删除，我们无法访问、也无法恢复。</p>
+          <h4>三、权限说明</h4>
+          <p>本应用未申请任何敏感权限：网络（INTERNET）、位置信息、相机、麦克风、通讯录、短信、通话记录、相册、外部存储、设备信息与标识符均不申请。应用内置的语音朗读音频（共 457 个 MP3 文件）随安装包一同分发，播放过程完全在本地完成，不产生任何网络请求。</p>
+          <h4>四、第三方 SDK 说明</h4>
+          <p>本应用未集成任何第三方 SDK，包括但不限于推送、统计、广告、登录、支付、地图、定位、分享类 SDK。应用中不存在任何第三方代码或插件收集个人信息的行为。</p>
+          <h4>五、未成年人使用</h4>
+          <p>本应用不联网、不收集任何数据，未成年人使用本应用不会产生任何个人信息处理行为。建议未成年人在监护人指导下使用。由于应用不采集任何信息，不存在针对未成年人的个人信息收集场景。</p>
+          <h4>六、您的权利</h4>
+          <p>由于本应用不收集、不存储任何个人信息，我们不持有您的任何数据。尽管如此，您仍可行使以下权利：</p>
+          <p>1. 撤回同意：您可以随时通过清除应用数据或卸载应用的方式，撤回对本政策的同意。撤回后应用将恢复首次启动状态。</p>
+          <p>2. 删除数据：应用内学习进度数据完全存储于您的设备本地。您可通过清除数据或卸载应用删除全部数据，删除后不可恢复。</p>
+          <p>3. 查阅复制：本应用不持有您的个人信息，因此不存在可供查阅、复制的个人数据。</p>
+          <p>4. 投诉与举报：如您认为本应用存在个人信息保护方面的问题，可通过本页"投诉与举报"提供的邮箱或电话反馈，我们承诺在 15 个工作日内受理并答复处理结果。</p>
+          <h4>七、政策更新</h4>
+          <p>若未来应用功能发生变化涉及个人信息处理，我们将在应用内及华为应用市场本应用详情页同步更新政策并注明更新日期。</p>
+          <h4>八、联系我们</h4>
+          <p>开发者：柳遥（个人开发者）。如对本政策或本应用有任何疑问、意见或投诉，可通过邮箱 2057792053@qq.com 与我们联系，我们承诺在 15 个工作日内予以答复。</p>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -2569,7 +2805,7 @@ body {
 <script src="poems100_pinyin.js"></script>
 <script src="chinese-bank.js"></script>
 <script src="science-bank.js"></script>
-<script data-page-node-id="FcbDPAeOEVgQ53pijhV1xk" data-pnid-children="Z5dBS0bvrkbvbot6FHtW96">
+<script>
 /* ========================================
    宝贝学习乐园 - 核心逻辑
    ======================================== */
