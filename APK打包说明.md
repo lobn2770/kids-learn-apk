@@ -4,7 +4,7 @@
 
 - 应用名：宝贝学习乐园
 - 包名：com.badi.learningpark
-- 版本：2.79（versionCode 31）
+- 版本：2.82（versionCode 34）
 - 特性：纯离线应用，无 INTERNET 权限，无云端同步、无登录；语音全部为内置 MP3
 
 ## 目录结构
@@ -15,10 +15,43 @@
 | `C:\badi-pack\android-sdk\` | Android SDK（platform-35 + build-tools 35.0.0 + platform-tools） |
 | `C:\badi-pack\app\` | Capacitor 安卓工程（webDir=www） |
 | `C:\badi-pack\app\www\index.html` | 页面源（与工作区 github-upload\index.html 同步） |
-| `C:\badi-pack\app\www\chinese-bank.js` | 语文综合题库（198 题，v2.0 新增） |
+| `C:\badi-pack\app\www\chinese-bank.js` | 语文综合题库（v2.0 新增 198 题，v2.82 扩至 1002 题，含 1-2 年级字词） |
+| `C:\badi-pack\app\www\apply-bank.js` | 数学应用题与思维题（应用题 400 + 思维题 85，v2.82 新增） |
 | `C:\badi-pack\app\www\science-bank.js` | 科学题库（科学问答 150 题 + 真假判断 50 题 + 科学配对 40 组，v2.75 新增） |
 | `C:\badi-pack\app\www\poems100.js` | 古诗库（116 首，v2.0 补 16 首课本古诗） |
 | `C:\badi-pack\app\www\audio\` | 457 个内置 MP3（26 字母 + 32 拼读 + 116 古诗 + 283 单词） |
+| `C:\badi-pack\app\www\chess\` | AI 下棋脚本（wuziqi.js 五子棋 / xiangqi.js 象棋，v2.81 新增） |
+| `C:\badi-pack\app\www\go\` | 围棋脚本与样式（go.js / go.css） |
+
+## v2.82 版本记录（2026-12-22）
+
+- 修复切换页面后发音不停（切页/切子题型停止当前音频）
+- 闯关答错自动收进错题本（带题面快照）
+- 新增数学应用题与思维题（数学城「应用题」子模块）
+- 语文新增 1-2 年级字词题库（拼音选字 / 部首 / 同音字 / 古诗阅读 / 字音偏旁，语文综合共 1002 题）
+- 英语词汇扩充至 460 个（新增 151 词，无音频词只作看字选义）
+- 知识图谱标签防裁切；详情面板加「去练习」按钮
+- 数独冲突即时标红、排序进度提示、自然拼读高亮、口算干扰项改邻近错解
+- 修复 AI 下棋页竖向滚动条
+- versionCode 34 / versionName 2.82
+- 产物：宝贝学习乐园-v2.82.apk（16775238 字节，MD5 fd4eb3bf94d69d9a4694dff8a02ace3a）
+
+## v2.81 版本记录（2026-12-19）
+
+- **新增 AI 下棋**：围棋（7/13 路）、五子棋、象棋；AI 初级 / 中级 / 高级 + 双人模式，悔棋、提示、重新开始，三棋均带终局弹窗
+- 返回键逐级退回上一页；手机端锁定竖屏
+- 下棋页子标签改 sub-tab 分段样式
+- versionCode 33 / versionName 2.81
+- 产物：宝贝学习乐园-v2.81.apk（16726401 字节）
+
+## v2.80 版本记录（2026-12-18）
+
+- **新增错题复仇**，答对可得双倍星星
+- 底部导航改悬浮玻璃条，可左右滑动切换
+- 首页统计改四宫格一排；围棋练习搬到首页；成就墙精简为 9 枚
+- 统一全站间距，优化语文科学作答区留白；修复按钮四角蓝底、数独重置按钮配色与图谱提示重复；移除右上角浮动星星
+- versionCode 32 / versionName 2.80
+- 产物：宝贝学习乐园-v2.80.apk（16705846 字节）
 
 ## v2.79 版本记录（2026-10-28）
 

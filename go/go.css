@@ -1,0 +1,261 @@
+/* ========== 围棋练习（v2.81）：首页入口，主页面内嵌
+   手机：状态条 → 棋盘 → 按钮面板（上下三行）
+   平板：左列棋盘占满整列；右列第一行状态条+喇叭、第二行按钮面板（给棋盘腾出垂直空间） */
+
+.go-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "top"
+    "board"
+    "side";
+  gap: 10px;
+  align-items: start;
+}
+@media (min-width: 820px) {
+  /* v1.0.3：右列由 1fr 改为 auto + 整体垂直居中。
+     原 1fr 会把面板所在行拉满整列高度，面板下方留出大片空白 */
+  .go-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-rows: auto auto;
+    align-content: center;
+    grid-template-areas:
+      "board top"
+      "board side";
+  }
+  /* 右栏变窄后棋盘区域更宽裕，棋盘在整列内垂直居中 */
+  .go-board-box { align-self: center; }
+}
+@media (min-width: 1100px) {
+  .go-layout { grid-template-columns: minmax(0, 1fr) 268px; }
+}
+
+.go-topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.go-topbar .go-status { flex: 1; min-width: 0; }
+.go-board-box {
+  grid-area: board;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.go-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 平板：右栏只有 240–268 宽，状态条压缩以容纳三格 + 喇叭 */
+@media (min-width: 820px) {
+  .go-topbar { gap: 8px; }
+  .go-topbar .go-status .go-item {
+    font-size: 11.5px;
+    padding: 0 3px;
+    gap: 3px;
+    letter-spacing: -.2px;
+    height: 24px;
+  }
+  .go-topbar .go-sound-btn { flex: 0 0 26px; width: 26px; height: 26px; }
+}
+
+/* 声音开关（喇叭图标） */
+.go-sound-btn {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #d9c39a;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.go-sound-btn svg { width: 16px; height: 16px; }
+.go-sound-btn:active { transform: scale(0.94); }
+.go-sound-btn .go-sound-slash { display: none; }
+.go-sound-btn.muted .go-sound-slash { display: inline; stroke: #c0563f; }
+.go-sound-btn.muted svg { opacity: .55; }
+
+#page-go canvas {
+  background: #e8c98a;
+  border-radius: 14px;
+  box-shadow: 0 5px 16px rgba(120, 86, 40, .22);
+  max-width: 100%;
+  touch-action: manipulation;
+}
+
+/* ---------- 状态条（v1.0.5：属于状态提醒，不是按钮——压低高度、去掉实线框，和上面胶囊按钮区分） ---------- */
+.go-status { display: flex; gap: 8px; align-items: center; }
+.go-status .go-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(217, 195, 154, 0.5);
+  border-radius: 8px;
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #7a6a52;
+}
+.go-status .go-item b { font-weight: 800; }
+.go-status .go-turn { font-weight: 700; background: #fff7ea; border-color: #ecd0a5; }
+.go-status .go-turn.mine { background: #e9f5ec; border-color: #a9d3b6; color: #2c5a3b; }
+.go-status .go-turn.thinking { background: #eef1f5; border-color: #c3ccd6; color: #5a6673; }
+.go-status .go-turn.over { background: #f2eee6; border-color: #cfc3ae; color: #6b5c46; }
+
+/* ---------- 控制面板 ---------- */
+.go-panel {
+  background: #fffaf1;
+  border: 1px solid #d9c39a;
+  border-radius: 16px;
+  padding: 11px;
+}
+.go-seg { display: flex; gap: 6px; margin-bottom: 8px; }
+.go-seg button,
+.go-acts button {
+  flex: 1;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 11px;
+  border: 1px solid #d9c39a;
+  background: #fff;
+  color: #3b3226;
+  padding: 12px 2px;
+  cursor: pointer;
+  transition: .12s;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.go-seg button.on { background: #4a7c59; border-color: #3a6347; color: #fff; }
+.go-seg button:active,
+.go-acts button:active { transform: translateY(1px); }
+.go-seg-four button { font-size: 13px; letter-spacing: -.3px; }
+.go-seg-three button { font-size: 14px; }
+.go-seg button.go-hint { background: #eef5ef; border-color: #b8d6c1; color: #2c5a3b; }
+.go-acts { display: flex; gap: 6px; }
+.go-acts button.go-restart { background: #fff4e5; border-color: #e6c496; color: #8a5514; }
+
+/* ---------- 弹窗：结果 / 停一手 / 重开确认 ---------- */
+.go-mask {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(60, 45, 25, .45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  z-index: 9800;
+}
+.go-mask.show { display: flex; }
+.go-dialog {
+  background: #fff;
+  border-radius: 20px;
+  padding: 22px 22px 18px;
+  max-width: 330px;
+  width: 100%;
+  text-align: center;
+}
+.go-dialog h2 { margin-bottom: 8px; font-size: 22px; font-weight: 800; color: #3b3226; }
+.go-dialog .go-sub { font-size: 15px; color: #6f5f48; line-height: 1.6; margin-bottom: 12px; }
+.go-dialog details { text-align: left; font-size: 13px; color: #8a7a63; margin-bottom: 14px; }
+.go-dialog details summary { cursor: pointer; text-align: center; padding: 6px; color: #a08a6c; }
+.go-dialog details div { margin-top: 6px; line-height: 1.9; background: #faf6ee; border-radius: 10px; padding: 10px; }
+.go-dialog .go-main-btn {
+  width: 100%;
+  padding: 13px 0;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  background: #4a7c59;
+  color: #fff;
+  border: 1px solid #3a6347;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.go-dialog .go-row-btns { display: flex; gap: 8px; }
+.go-dialog .go-row-btns button {
+  flex: 1;
+  padding: 12px 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid #d9c39a;
+  background: #fff;
+  color: #3b3226;
+  cursor: pointer;
+}
+.go-dialog .go-row-btns .go-primary { background: #4a7c59; border-color: #3a6347; color: #fff; }
+
+/* ---------- 小屏微调 ---------- */
+@media (max-width: 420px) {
+  .go-seg-four button { font-size: 12px; }
+  .go-status .go-item { font-size: 11.5px; padding: 0 4px; height: 24px; }
+  .go-sound-btn { flex: 0 0 26px; width: 26px; height: 26px; }
+}
+
+/* ---------- v1.0.5：AI 下棋三棋切换（围棋 / 五子棋 / 象棋）
+   样式对齐 语文/数学/英语 科目的子模块按钮（.sub-tabs .sub-tab：pearl 胶囊 + 选中蓝描边） ---------- */
+.chess-tabs {
+  max-width: 520px;
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+.chess-tabs button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 9px 18px;
+  background: var(--apple-pearl);
+  border: 1px solid var(--apple-hairline);
+  border-radius: 9999px;
+  color: var(--apple-ink-80);
+  cursor: pointer;
+  transition: .12s;
+}
+.chess-tabs button.on {
+  background: #FFFFFF;
+  border: 2px solid var(--apple-blue-focus);
+  color: var(--apple-ink);
+  font-weight: 600;
+}
+.chess-pane { min-width: 0; }
+.chess-pane[hidden] { display: none; }
+.go-msg {
+  text-align: center;
+  color: #7a6a52;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 18px;
+  margin-top: 8px;
+}
+
+/* ---------- v1.0.6：压缩下棋页竖向占用，保证 3 种棋在 366×743 手机视口一屏放下（此前溢出 4~32px 会出滚动条） ---------- */
+#page-go .go-msg { margin-top: 4px; }
+#page-go .go-msg:empty { min-height: 0; margin-top: 0; }
+#page-go .go-layout { gap: 6px; }
+#page-go .chess-tabs { margin-bottom: 6px; }
+#page-go .section-title { margin-bottom: 6px; }
+#page-go .go-panel { padding: 8px; }
+#page-go .go-seg { margin-bottom: 6px; }
+#page-go .go-seg button,
+#page-go .go-acts button { padding-top: 10px; padding-bottom: 10px; }

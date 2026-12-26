@@ -28,6 +28,16 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* v1.0.3：关闭 WebView 点按高亮。
+   该高亮是矩形、不跟随 border-radius，圆角按钮按下时四个角会露出方形蓝底 */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* v1.0.6：WebView 隐藏滚动条（长页面仍可滑动），并关闭页面回弹 / 下拉刷新 */
+::-webkit-scrollbar { width: 0; height: 0; display: none; }
+html { overscroll-behavior-y: none; }
+
 body {
   font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: var(--font-size-base);
@@ -50,6 +60,12 @@ button {
 
 button:active {
   transform: scale(0.95);
+}
+
+/* 仅在键盘操作时显示焦点环，触屏点击不显示 */
+button:focus-visible {
+  outline: 2px solid rgba(0, 102, 204, 0.5);
+  outline-offset: 2px;
 }
 
 /* ========== PC 侧边栏布局 ========== */
@@ -118,52 +134,131 @@ button:active {
   padding-bottom: 40px;
 }
 
-/* ========== 移动端底部Tab ========== */
+/* ========== 移动端底部Tab：悬浮胶囊 + 毛玻璃 + 水滴高亮（v1.0.3） ========== */
 .bottom-tabs {
   display: none;
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border-top: 1px solid #eee;
-  padding-bottom: var(--safe-bottom);
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + var(--safe-bottom));
+  /* 液态玻璃「半透明层 + 高光层」：底色压到几乎无色，靠描边与顶边光线撑形状 */
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: saturate(200%) blur(26px);
+  backdrop-filter: saturate(200%) blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 26px;
+  padding: 5px 6px;
+  overflow: hidden;
   z-index: 100;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  box-shadow:
+    0 12px 30px rgba(16, 24, 40, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .bottom-tabs .tabs-inner {
+  position: relative;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  height: 78px;
+  height: 56px;
+  /* 横向纵向手势都归页面：浏览器会把横向拖动判成 pan 并取消 pointer 事件流，
+     导致跟手拖拽刚起步就被 pointercancel 打断 */
+  touch-action: none;
+}
+
+/* 跟手滑块：浅蓝水滴底，与选中项同步位移；拖拽时关闭过渡以实时跟手 */
+.bottom-tabs .tab-indicator {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 48px;
+  width: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* 选中态玻璃：底色几乎无色，靠 1px 亮描边 + 顶边锐利镜面高光 + 四周柔和内光环撑形状，
+     再叠极轻模糊（blur 3px + saturate 200%），透而不糊 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 62%, rgba(255, 255, 255, 0.06) 100%);
+  -webkit-backdrop-filter: blur(3px) saturate(200%) brightness(1.06);
+  backdrop-filter: blur(3px) saturate(200%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.32),
+    inset 1px 0 1px rgba(255, 255, 255, 0.55),
+    inset -1px 0 1px rgba(255, 255, 255, 0.45),
+    0 0 0 0.5px rgba(255, 255, 255, 0.45),
+    0 0 6px rgba(255, 255, 255, 0.35),
+    0 2px 8px rgba(16, 24, 40, 0.12);
+  border-radius: 14px;
+  transform: translateX(0);
+  will-change: transform, width;
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 0.34s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+/* 玻璃表面的 135° 斜向光泽，screen 混合让它在浅底上也是"亮"而不是"灰" */
+.bottom-tabs .tab-indicator::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 42%);
+  mix-blend-mode: screen;
+}
+
+/* 拖拽跟手期间去掉过渡与形变，避免"追不上手指" */
+.bottom-tabs .tab-indicator.拖动中 {
+  transition: none;
+  animation-play-state: paused;
 }
 
 .bottom-tabs .tab-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   cursor: pointer;
-  font-size: 12px;
-  color: #999;
+  font-size: 11px;
+  color: #8A8A8E;
   min-width: 40px;
-  min-height: 58px;
+  min-height: 48px;
+  padding: 5px 2px;
   justify-content: center;
-  transition: color 0.2s;
+  transition: color 0.25s;
 }
 
+/* 拖拽过程中只有滑块最近的一项转蓝，原 active 暂时压成灰色，松手后由 active 接管 */
+.bottom-tabs .tabs-inner.拖拽中 .tab-item.active {
+  color: var(--apple-muted);
+}
+.bottom-tabs .tab-item.临时选中 {
+  color: var(--apple-blue);
+}
 .bottom-tabs .tab-item .tab-icon {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .bottom-tabs .tab-item .tab-icon svg {
-  width: 25px;
-  height: 25px;
+  width: 23px;
+  height: 23px;
   fill: currentColor;
+}
+
+/* v1.0.2：底部导航隐藏"关于"，把信息类入口统一收到首页，导航栏只保留学习功能 */
+.bottom-tabs .tab-item[data-page="about"] {
+  display: none;
+}
+/* v2.81：平板侧边栏同步隐藏"关于与帮助"，与手机端一致，入口统一走首页合并卡 */
+.sidebar .nav-item[data-page="about"] {
+  display: none;
 }
 
 .bottom-tabs .tab-item.active {
@@ -200,7 +295,8 @@ button:active {
   }
   .main-content {
     margin-left: 0;
-    padding: 16px 16px 118px 16px;
+    /* v1.0.6：底部留白 132→96px：导航栏高约 68，96 仍留约 28px 余量；短页面（AI 下棋）不再因多出 19px 出现滚动条 */
+    padding: 16px 16px 96px 16px;
   }
 }
 
@@ -262,22 +358,41 @@ button:active {
   color: #424245;
 }
 
-.about-entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* 信息区合并卡：关于与帮助 + 投诉与举报 收进同一张卡，内部用分割线分两行 */
+.about-group {
   background: #fff;
   border-radius: var(--radius);
-  padding: 15px 20px;
-  margin-top: 4px;
-  font-size: 14px;
-  color: #424245;
   box-shadow: var(--card-shadow);
-  cursor: pointer;
-  transition: transform 0.15s;
+  overflow: hidden;
+  /* v1.0.3：整组高度对齐上方模块卡（桌面 20+48+20 = 88），内部两项均分 */
+  display: flex;
+  flex-direction: column;
+  min-height: 88px;
 }
-.about-entry:active { transform: scale(0.99); }
+.about-entry {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 15px;
+  color: #424245;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.about-entry:active { background: #F2F2F7; }
+.about-entry + .about-entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 48px;
+  right: 20px;
+  height: 1px;
+  background: #EFEFF4;
+}
 .about-entry .arrow { color: #c7c7cc; font-size: 20px; line-height: 1; }
+.about-entry-left { display: flex; align-items: center; gap: 8px; }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
@@ -289,40 +404,56 @@ button:active {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
+/* v1.0.5：四格统计改正方形卡片；图标与数字同一行，标签在下一行居中（平板下不放大，封顶 132px） */
 .stat-card {
   background: #fff;
   border-radius: var(--radius);
-  padding: 16px 12px;
+  padding: 6px;
   text-align: center;
   box-shadow: var(--card-shadow);
+  aspect-ratio: 1 / 1;
+  max-width: 132px;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
 }
 
 .stat-card .stat-icon {
-  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .stat-card .stat-num {
   font-size: 24px;
   font-weight: bold;
   color: var(--pink);
+  line-height: 1.1;
 }
 
 .stat-card .stat-label {
+  grid-column: 1 / -1;
   font-size: 13px;
   color: #888;
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 /* 模块快捷入口 */
 .module-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .module-card {
@@ -335,6 +466,27 @@ button:active {
   display: flex;
   align-items: center;
   gap: 14px;
+  position: relative;
+}
+
+/* v1.0.3：错题复仇卡右上角的待复仇题数角标 */
+.mc-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #FF6B6B;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+.mc-badge[data-空="1"] {
+  background: #D8D8DD;
 }
 
 .module-card:hover {
@@ -372,8 +524,24 @@ button:active {
 }
 
 @media (max-width: 768px) {
+  /* v1.0.3：四宫格改为一排 4 列；窄屏靠压缩内边距与字号容纳，标签不换行 */
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    padding: 4px;
+  }
+  .stat-card .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .stat-card .stat-num {
+    font-size: 16px;
+  }
+  .stat-card .stat-label {
+    font-size: 11px;
+    white-space: nowrap;
   }
   .module-grid {
     grid-template-columns: 1fr;
@@ -647,13 +815,17 @@ button:active {
    这些元素只出现在首页，不影响其它模块 */
 @media (min-width: 1151px) and (max-height: 1000px) {
   .stats-grid {
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   .stat-card {
     padding: 12px 10px;
   }
   .module-card {
     padding: 15px;
+  }
+  /* 与手机端模块卡同高（15+48+15 = 78），两项均分 */
+  .about-group {
+    min-height: 78px;
   }
 }
 
@@ -737,6 +909,27 @@ button:active {
 
 .kgv-hint {
   margin-left: auto;
+}
+
+/* v1.0.2：标记按钮内嵌状态色点，替代已合并进按钮的三态图例 */
+.kgv-act-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* v1.0.3：图例行改为按钮组（原为三态文字图例 + 前置关系说明） */
+.kgv-legend-actions {
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 0 0;
+}
+
+.kgv-act-dot .kgv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 /* 学习进度概览（v2.75 首页横版重做：标题行 + 百分比徽章 + 三格数据卡 + 进度条） */
@@ -899,14 +1092,14 @@ button:active {
 .km-page-title {
   font-size: 24px;
   color: #333;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .km-wrap {
   background: #fff;
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
-  padding: 18px 20px 22px;
+  padding: 10px 20px 10px;
 }
 
 .km-toolbar {
@@ -915,17 +1108,18 @@ button:active {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .km-total {
-  font-size: 15px;
+  font-size: 13px;
   color: #666;
+  text-align: center;
 }
 
 .km-total b {
   color: var(--pink);
-  font-size: 19px;
+  font-size: 16px;
   padding: 0 2px;
 }
 
@@ -1031,8 +1225,8 @@ button:active {
 
 
 @media (max-width: 768px) {
-  .km-wrap { padding: 14px 12px 18px; }
-  .km-page-title { font-size: 20px; margin-bottom: 12px; }
+  .km-wrap { padding: 10px 12px 10px; }
+  .km-page-title { font-size: 20px; margin-bottom: 10px; }
   .km-tab { padding: 6px 13px; font-size: 13px; }
 }
 
@@ -1040,7 +1234,7 @@ button:active {
 .section-title {
   font-size: 24px;
   color: #333;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1100,15 +1294,18 @@ button:active {
 }
 
 .match-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  justify-items: center;
+  align-items: center;
 }
 
 .match-options .option-btn {
-  width: 70px;
-  height: 70px;
+  width: 100%;
+  max-width: 70px;
+  height: auto;
+  aspect-ratio: 1;
   font-size: 32px;
   font-weight: bold;
   background: linear-gradient(135deg, #E8F8F5, #FFF0F5);
@@ -1135,7 +1332,7 @@ button:active {
 /* ========== 古诗花园样式 ========== */
 .poem-layout {
   display: flex;
-  gap: 16px;
+  gap: 10px;
   align-items: stretch;
 }
 
@@ -1344,7 +1541,7 @@ button:active {
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: var(--card-shadow);
-  margin-bottom: 24px;
+  margin-bottom: 10px;
   text-align: center;
 }
 
@@ -1356,15 +1553,18 @@ button:active {
 }
 
 .calc-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  justify-items: center;
+  align-items: center;
 }
 
 .calc-options .calc-btn {
-  width: 70px;
-  height: 70px;
+  width: 100%;
+  max-width: 70px;
+  height: auto;
+  aspect-ratio: 1;
   font-size: 28px;
   font-weight: bold;
   background: linear-gradient(135deg, var(--yellow), #FFD93D);
@@ -1424,15 +1624,15 @@ button:active {
 .sudoku-pool {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 0;
 }
 
 .sudoku-chip {
-  width: 58px;
-  height: 58px;
-  line-height: 58px;
-  font-size: 26px;
+  width: 52px;
+  height: 52px;
+  line-height: 52px;
+  font-size: 24px;
   font-weight: bold;
   color: #fff;
   background: linear-gradient(135deg, var(--purple), #A855F7);
@@ -1483,7 +1683,7 @@ button:active {
 /* ========== 数独训练样式（列数与格子尺寸由 JS 按棋盘大小动态设置） ========== */
 .sudoku-layout {
   display: flex;
-  gap: 26px;
+  gap: 6px;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
@@ -1496,7 +1696,7 @@ button:active {
   min-width: 240px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .sudoku-tip {
@@ -1549,7 +1749,7 @@ button:active {
 .vert-calc .vc-result { color: var(--purple); }
 
 .sudoku-cell {
-  font-size: 30px;
+  font-size: var(--cell-font, 24px);
   font-weight: bold;
   color: #333;
   background: #FFF9E0;
@@ -1569,6 +1769,13 @@ button:active {
   color: #0F6E56;
 }
 
+/* v1.0.6：填数冲突即时标红 */
+.sudoku-cell.conflict {
+  background: #FFE4E1;
+  border-color: #FF3B30;
+  color: #C0392B;
+}
+
 /* ========== 自然拼读样式 ========== */
 .phonics-grid {
   display: grid;
@@ -1586,10 +1793,45 @@ button:active {
   cursor: pointer;
 }
 
+.phonics-card { transition: transform .16s ease, box-shadow .16s ease; }
+/* v1.0.6：点击发音时的可见反馈 */
+.phonics-card.playing { transform: scale(1.06); box-shadow: 0 8px 18px rgba(0, 0, 0, .16); }
 .phonics-card .pc-letter { font-size: 30px; font-weight: bold; color: #FF6B9D; }
 .phonics-card .pc-sound { font-size: 16px; color: #888; margin: 4px 0 8px; }
 .phonics-card .pc-emoji { font-size: 34px; }
 .phonics-card .pc-word { font-size: 15px; color: #666; margin-top: 4px; }
+
+/* v1.0.2：手机端自然拼读改为每行 4 个。
+   必须写在上面基础样式之后——同特异性下 CSS 后者胜，写前面会被 font-size:30px 覆盖 */
+@media (max-width: 768px) {
+  .phonics-grid {
+    /* 用 minmax(0,1fr) 而非 1fr：1fr 的隐式最小宽度是 auto，会被长单词撑开导致第4列溢出屏幕 */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .phonics-card {
+    padding: 10px 3px;
+    border-top-width: 3px;
+    overflow: hidden;
+  }
+
+  .phonics-card .pc-letter {
+    font-size: 17px;
+    white-space: nowrap;   /* 防止 "A a" 在窄卡片内折成两行 */
+  }
+
+  .phonics-card .pc-sound { font-size: 10px; margin: 2px 0 3px; }
+  .phonics-card .pc-emoji { font-size: 20px; }
+
+  .phonics-card .pc-word {
+    font-size: 10px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 
 /* ========== 听音选图样式 ========== */
 .listen-options {
@@ -1689,7 +1931,7 @@ button:active {
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: var(--card-shadow);
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   text-align: center;
 }
 
@@ -1706,14 +1948,16 @@ button:active {
 }
 
 .logic-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  justify-items: center;
+  align-items: stretch;
 }
 
 .logic-options .logic-btn {
-  width: 70px;
+  width: 100%;
+  max-width: 70px;
   height: 70px;
   font-size: 30px;
   background: #fff;
@@ -1739,13 +1983,27 @@ button:active {
   background: #FFF0F0;
 }
 
+/* v1.0.3：解析区只在有内容时才占位。
+   原写法 min-height:30px + margin-top:14px 在未答题时也占 58px，
+   与按钮行 margin 叠加后选项与按钮之间出现约 80px 空白 */
+#chinAnswer,
+#scienceAnswer {
+  margin-top: 0;
+  min-height: 0;
+}
+#chinAnswer:not(:empty),
+#scienceAnswer:not(:empty) {
+  margin-top: 14px;
+  min-height: 30px;
+}
+
 /* ========== 闯关冒险样式 ========== */
 .adventure-header {
   background: linear-gradient(135deg, var(--purple), var(--pink));
   border-radius: var(--radius);
   padding: 16px 22px 18px;
   color: #fff;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   box-shadow: var(--card-shadow);
 }
 
@@ -1795,7 +2053,7 @@ button:active {
   padding: 24px;
   box-shadow: var(--card-shadow);
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
 .adventure-question .q-text {
@@ -1894,15 +2152,17 @@ button:active {
   border-radius: var(--radius);
   padding: 24px;
   box-shadow: var(--card-shadow);
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .badge-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  gap: 12px;
-  margin-top: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
 }
+
+/* v2.82：徽章由 10 个减为 9 个，平板也统一 3 列，正好 3×3；不再放宽到 5 列 */
 
 .badge-item {
   text-align: center;
@@ -1989,7 +2249,7 @@ button:active {
 .sub-tabs {
   display: flex;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
@@ -2092,7 +2352,7 @@ body {
 
 .sidebar .nav-item {
   color: var(--apple-muted);
-  border-radius: 9999px;
+  border-radius: 12px;
   font-size: 15px;
   letter-spacing: -0.2px;
 }
@@ -2107,15 +2367,7 @@ body {
   color: var(--apple-blue);
 }
 
-/* ---------- 底部 Tab / 移动端标题：毛玻璃浮条 ---------- */
-.bottom-tabs {
-  background: rgba(245, 245, 247, 0.82);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-top: 1px solid var(--apple-hairline);
-  box-shadow: none;
-}
-
+/* ---------- 底部 Tab 配色（悬浮胶囊结构见文件顶部主定义，此处只管颜色）/ 移动端标题：毛玻璃 ---------- */
 .bottom-tabs .tab-item { color: var(--apple-muted); }
 .bottom-tabs .tab-item.active { color: var(--apple-blue); }
 
@@ -2148,6 +2400,20 @@ body {
 .module-card:active { transform: scale(0.98); }
 .module-card .mc-text h3 { color: var(--apple-ink); }
 .module-card .mc-text p { color: var(--apple-muted); }
+
+/* ---------- 次要实心按钮：浅底胶囊（v1.0.3 新增）
+   用于「重置」「重选」这类次要操作，避免与主按钮争色，
+   也不再依赖行内 background（会被上面的 !important 规则吃掉） ---------- */
+.btn-soft {
+  background: var(--apple-pearl);
+  color: var(--apple-ink-80);
+  border: 1px solid var(--apple-hairline);
+  border-radius: 9999px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
 
 /* ---------- 主操作按钮：Action Blue pill（button-primary，每屏实心仅一个） ---------- */
 .next-btn,
@@ -2301,7 +2567,26 @@ body {
    typography: 正文 17px 400 / 标题 600 负字距 / 界面按钮 400
    motion: 按压 scale(0.95)（全局 button:active 已有）
    保留的内容色：模块图标渐变、科目彩色 km-tab、通关金色、数独黄 */
+
+/* v1.0.6：知识点详情「去练习」按钮 */
+.kg-go-practice {
+  display: block;
+  width: 100%;
+  margin: 4px 0 12px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--apple-blue-focus, #0071E3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kg-go-practice:active { transform: translateY(1px); }
+
+/* 围棋练习样式见 go/go.css（v2.81：首页入口，板载页面） */
 </style>
+<link rel="stylesheet" href="go/go.css">
 <!-- 知识图谱数据（1-6 年级四科，离线本地文件，不依赖网络） -->
 <script src="knowledge-graph.js"></script>
 <script src="echarts.min.js"></script>
@@ -2410,8 +2695,7 @@ body {
 </script>
 <!-- ===== 隐私政策提示结束 ===== -->
 
-<!-- 星星计数器 -->
-<div class="star-counter" id="starCounter"><svg fill="#FFD700" height="20" viewBox="0 0 24 24" width="20"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> <span id="starNum">0</span></div>
+<!-- v1.0.2：移除右上角浮动星星计数器。原因：①数据与"获得星星"卡片重复 ②position:fixed 浮层会遮挡学习进度卡的掌握度徽章 -->
 
 <!-- PC侧边栏 -->
 <nav class="sidebar">
@@ -2429,10 +2713,12 @@ body {
 <!-- 移动端底部Tab -->
 <div class="bottom-tabs">
   <div class="tabs-inner">
+    <!-- v1.0.3：跟手滑块，位置与宽度由 JS 驱动，拖拽时实时跟随手指 -->
+    <div class="tab-indicator" id="tabIndicator"></div>
     <div class="tab-item active" data-page="home"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg></span>首页</div>
     <div class="tab-item" data-page="alphabet"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg></span>英语</div>
     <div class="tab-item" data-page="chinese"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 19h16v2H4v-2zm2.2-4h11.6l-1.1 3H7.3l-1.1-3zM12 4c2.6 0 4.8 1 5.9 2.7.8 1.2.9 2.6.4 3.9-.4-1.2-1.2-2.3-2.4-3.1C14.6 6.6 13.3 6.2 12 6.2S9.4 6.6 8.1 7.5C6.9 8.3 6.1 9.4 5.7 10.6c-.5-1.3-.4-2.7.4-3.9C7.2 5 9.4 4 12 4zm0 3.4c1.9 0 3.6.7 4.7 1.9-.9 1.5-2.7 2.5-4.7 2.5s-3.8-1-4.7-2.5c1.1-1.2 2.8-1.9 4.7-1.9z"/></svg></span>语文</div>
-    <div class="tab-item" data-page="number"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg></span>数字</div>
+    <div class="tab-item" data-page="number"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg></span>数学</div>
     <div class="tab-item" data-page="logic"><span class="tab-icon"><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5V5zm9 0h5v5h-5V5zM5 14h5v5H5v-5z"/><path d="M14 14h5v5h-5v-5z" fill="none" stroke="currentColor" stroke-dasharray="2 1" stroke-width="1.5"/></svg></span>科学</div>
     <div class="tab-item" data-page="about"><span class="tab-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.4c0-1.4 1.1-2.4 2.4-2.4 1.4 0 2.4 1 2.4 2.3 0 1.7-1.9 2-2.3 3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2"/></svg></span>关于</div>
   </div>
@@ -2447,7 +2733,7 @@ body {
   <!-- ===== 首页 ===== -->
   <div class="page active" id="page-home">
     <!-- 首页：知识图谱学习进度（由 kgv统计() 填充，v2.74 起置顶） -->
-    <div class="kgv-stat" id="kgvStat" style="border-radius:18px; margin-bottom:14px;"></div>
+    <div class="kgv-stat" id="kgvStat" style="border-radius:18px; margin-bottom:10px;"></div>
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-icon"><svg fill="#FFD700" height="32" viewBox="0 0 24 24" width="32"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
@@ -2476,16 +2762,40 @@ body {
         <div class="mc-icon" style="background:linear-gradient(135deg,#C47AFF,#A855F7)"><svg viewBox="0 0 24 24"><path d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle cx="9" cy="10" fill="white" r="1.5"/><circle cx="15" cy="10" fill="white" r="1.5"/><path d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg></div>
         <div class="mc-text"><h3 class="i18n-module" data-key="modAdventure">闯关冒险</h3><p class="i18n-module-desc" data-key="modAdventureDesc">综合闯关赢星星</p></div>
       </div>
+      <div class="module-card" onclick="switchPage('go')">
+        <div class="mc-icon" style="background:linear-gradient(135deg,#4A7C59,#7FB08C)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="white" stroke-width="1.5"/><path d="M7.5 3v18M12 3v18M16.5 3v18M3 7.5h18M3 12h18M3 16.5h18" stroke="white" stroke-width="0.8" opacity="0.6"/><circle cx="9.7" cy="9.7" r="2.1" fill="#1F1F1F"/><circle cx="14.3" cy="14.3" r="2.1" fill="#FFFFFF"/></svg></div>
+        <div class="mc-text"><h3 class="i18n-module" data-key="modGo">AI 下棋</h3><p class="i18n-module-desc" data-key="modGoDesc">围棋 · 五子棋 · 象棋</p></div>
+      </div>
       <div class="module-card" onclick="switchPage('graph')">
         <div class="mc-icon" style="background:linear-gradient(135deg,#5B8DEF,#7FB0FF)"><svg viewBox="0 0 24 24"><path d="M12 2.5a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zM5 16.3a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2zM19 16.3a2.6 2.6 0 100 5.2 2.6 2.6 0 000-5.2z"/><path d="M12 8.2v3.4M11.2 12.2l-4.9 4M12.8 12.2l4.9 4" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round"/></svg></div>
         <div class="mc-text"><h3 class="i18n-module" data-key="modGraph">知识图谱</h3><p class="i18n-module-desc" data-key="modGraphDesc">1-6 年级知识点学习路径</p></div>
       </div>
+      <!-- v1.0.3：错题复仇——把错题本做成一个独立小关卡，答对给双倍星星 -->
+      <div class="module-card" onclick="switchPage('wrong')">
+        <div class="mc-icon" style="background:linear-gradient(135deg,#FF9F0A,#FF6B6B)"><svg viewBox="0 0 24 24"><path d="M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2z" fill="none" stroke="white" stroke-width="1.8"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="mc-text"><h3 class="i18n-module" data-key="modWrong">错题复仇</h3><p class="i18n-module-desc" data-key="modWrongDesc">重做错题 · 答对得 2 颗星</p></div>
+        <span class="mc-badge" id="wrongBadge" data-空="1">0</span>
+      </div>
     </div>
 
-    <!-- v2.79：关于与帮助入口（含未成年人保护与投诉举报渠道） -->
-    <div class="about-entry" onclick="switchPage('about')">
-      <span>关于与帮助 · 投诉与举报</span>
-      <span class="arrow">&#8250;</span>
+    <!-- v1.0.2：底部导航已隐藏"关于"，信息类入口统一收进首页 -->
+    <!-- v1.0.3：两项合并为一张分组卡，内部 1px 分割线，消除 4px 缝隙 -->
+    <div class="about-group">
+      <div class="about-entry" onclick="switchPage('about')">
+        <span class="about-entry-left">
+          <svg width="20" height="20" viewBox="0 0 24 24" style="flex-shrink:0"><circle cx="12" cy="12" r="9" fill="#007AFF" opacity="0.12"/><circle cx="12" cy="12" r="9" fill="none" stroke="#007AFF" stroke-width="1.6"/><path d="M12 11v5.5" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="#007AFF"/></svg>
+          <span>关于与帮助</span>
+        </span>
+        <span class="arrow">&#8250;</span>
+      </div>
+      <!-- v1.0.2：投诉与举报直达入口，与上方"关于与帮助"职责分离（华为要求举报入口醒目便捷） -->
+      <div class="about-entry" onclick="跳转投诉举报()">
+        <span class="about-entry-left">
+          <svg width="20" height="20" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2z" fill="#FF9500" opacity="0.15"/><path d="M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2z" fill="none" stroke="#FF9500" stroke-width="1.6"/><path d="M12 8v5" stroke="#FF9500" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1.1" fill="#FF9500"/></svg>
+          <span>投诉与举报</span>
+        </span>
+        <span class="arrow">&#8250;</span>
+      </div>
     </div>
 
   </div>
@@ -2511,7 +2821,6 @@ body {
             <button type="button" class="kg-btn" data-kgv年级="all">全部</button>
           </div>
         </div>
-        <div class="km-total" id="kmTotal" style="margin-bottom:10px"></div>
         <div class="kgv-stage" id="kgvStage">
           <div class="kgv-zones" id="kgvZones">
             <div class="kgv-zone kgv-zone-math"><span>数学</span></div>
@@ -2521,19 +2830,17 @@ body {
           </div>
           <div class="kgv-chart" id="kgvChart"></div>
         </div>
-        <div class="kgv-legend">
-          <span class="kg-legend-item"><span class="kg-dot" style="background:#22C55E"></span>已掌握</span>
-          <span class="kg-legend-item"><span class="kg-dot" style="background:#F59E0B"></span>学习中</span>
-          <span class="kg-legend-item"><span class="kg-dot" style="background:#94A3B8"></span>未开始</span>
-          <span class="kg-legend-item"><span class="kg-dot" style="background:#CBD5E1;border:1px dashed #94A3B8"></span>前置关系</span>
+        <!-- v1.0.3：进度文案移到图谱下方、标记按钮上方 -->
+        <div class="km-total" id="kmTotal" style="margin:10px 0 0"></div>
+        <!-- v1.0.3：原三态文字图例直接改为可点击的状态标记按钮（按钮内嵌状态色点），并移除"前置关系"图例 -->
+        <div class="kgv-legend kgv-legend-actions">
+          <button type="button" class="km-act kgv-act-dot" id="kgvBtnTodo" onclick="kgv标记('todo')"><span class="kgv-dot" style="background:#94A3B8"></span>未开始</button>
+          <button type="button" class="km-act kgv-act-dot" id="kgvBtnDoing" onclick="kgv标记('doing')"><span class="kgv-dot" style="background:#F59E0B"></span>学习中</button>
+          <button type="button" class="km-act kgv-act-dot" id="kgvBtnDone" onclick="kgv标记('done')"><span class="kgv-dot" style="background:#22C55E"></span>已掌握</button>
         </div>
       </div>
       <aside class="kg-panel" id="kgPanelWrap">
-        <div class="kg-panel-actions">
-          <button type="button" class="km-act" id="kgvBtnTodo" onclick="kgv标记('todo')">未开始</button>
-          <button type="button" class="km-act" id="kgvBtnDoing" onclick="kgv标记('doing')">学习中</button>
-          <button type="button" class="km-act" id="kgvBtnDone" onclick="kgv标记('done')">已掌握</button>
-        </div>
+        <!-- v1.0.3：标记按钮已上移到图表下方（原图例位置），此处不再重复放置 -->
         <div class="kg-panel-body" id="kgPanel"></div>
       </aside>
     </div>
@@ -2542,7 +2849,7 @@ body {
   <div class="page" id="page-alphabet">
     <h2 class="section-title"><svg fill="#FF6B9D" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M5 4h2v16H5V4zm4 0h1.5l4.5 9.5V4H17v16h-1.5L11 10.5V20H9V4zm9 0h2l3 16h-2l-.5-3h-3l-.5 3h-2l3-16zm1 2.5L18.2 15h1.6L19 6.5z"/></svg> 英语岛</h2>
     <div class="sub-tabs">
-      <button class="sub-tab active" data-subtab="alpha-match">配对游戏</button>
+      <button class="sub-tab active" data-subtab="alpha-match">字母配对</button>
       <button class="sub-tab" data-subtab="alpha-phonics">自然拼读</button>
       <button class="sub-tab" data-subtab="alpha-listen">英译中</button>
       <button class="sub-tab" data-subtab="alpha-word">听音选词</button>
@@ -2629,6 +2936,7 @@ body {
       <button class="sub-tab" data-subtab="num-sudoku">数独训练</button>
       <button class="sub-tab" data-subtab="num-pattern">找规律</button>
       <button class="sub-tab" data-subtab="num-sort">排序题</button>
+      <button class="sub-tab" data-subtab="num-apply">应用题</button>
     </div>
     <!-- 数独训练 -->
     <div id="num-sudoku" class="sub-page" style="display:none">
@@ -2640,10 +2948,10 @@ body {
           <div class="sudoku-right">
             <p class="sudoku-tip">把数字拖进空格（也可以点格子切换数字）</p>
             <div class="sudoku-pool" id="sudokuPool"><!-- 数字池由 JS 按当前数字组动态渲染 --></div>
-            <div id="sudokuMsg" style="min-height:34px; font-size:17px; color:var(--purple)"></div>
+            <div id="sudokuMsg" style="font-size:15px; color:var(--purple)"></div>
             <button class="next-btn" onclick="hintSudoku()" style="background:var(--green);">提示一下</button>
             <div style="display:flex; gap:10px;">
-              <button class="next-btn" onclick="resetSudoku()" style="background:var(--yellow); color:#333; flex:1;">重置</button>
+              <button class="btn-soft" onclick="resetSudoku()" style="flex:1; max-width:170px; min-width:0;">重置</button>
               <button class="next-btn" onclick="generateSudoku()" style="flex:1;">换一题</button>
             </div>
           </div>
@@ -2684,6 +2992,10 @@ body {
     <div id="num-sort" class="sub-page" style="display:none">
       <div class="logic-card" id="sortCard"></div>
     </div>
+    <!-- 应用题（v1.0.6 新增：1-2 年级应用题 + 思维题，题库见 apply-bank.js） -->
+    <div id="num-apply" class="sub-page" style="display:none">
+      <div class="logic-card" id="applyCard"></div>
+    </div>
   </div>
 
   <!-- ===== 科学（v2.75：原逻辑挑战，改为科学科目；找规律与排序题已迁入数学城） ===== -->
@@ -2713,6 +3025,221 @@ body {
     </div>
   </div>
 
+  <!-- ===== AI 下棋（v1.0.5：围棋 / 五子棋 / 象棋三棋板载；首页入口；平板下棋盘居中、按钮与状态在右侧） ===== -->
+  <div class="page" id="page-go">
+    <h2 class="section-title"><svg fill="#4A7C59" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="#4A7C59" stroke-width="1.5"/><path d="M7.5 3v18M12 3v18M16.5 3v18M3 7.5h18M3 12h18M3 16.5h18" stroke="#4A7C59" stroke-width="0.8" opacity="0.55"/><circle cx="9.7" cy="9.7" r="2.1" fill="#2B2B2B"/><circle cx="14.3" cy="14.3" r="2.1" fill="#FFFFFF" stroke="#8A8A8A" stroke-width="1"/></svg> AI 下棋</h2>
+    <div class="chess-tabs" id="chessTabs">
+      <button type="button" data-chess="weiqi" class="on">围棋</button>
+      <button type="button" data-chess="wuziqi">五子棋</button>
+      <button type="button" data-chess="xiangqi">象棋</button>
+    </div>
+
+    <!-- ===== 围棋（go/go.js，DOM id 保持原样） ===== -->
+    <div class="chess-pane" id="chess-weiqi">
+    <div class="go-layout">
+      <div class="go-topbar">
+        <div class="go-status">
+          <span class="go-item">黑吃 <b id="capB">0</b></span>
+          <span class="go-item">白吃 <b id="capW">0</b></span>
+          <span class="go-item go-turn" id="turnText">轮到你啦</span>
+        </div>
+        <button type="button" class="go-sound-btn" id="btnSound" aria-label="声音开关">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b5c46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>
+            <path d="M15.6 8.5a5 5 0 010 7"/>
+            <path d="M18.2 5.9a8.6 8.6 0 010 12.2"/>
+            <path class="go-sound-slash" d="M3.6 3.6l16.8 16.8"/>
+          </svg>
+        </button>
+      </div>
+      <div class="go-board-box" id="goBoardBox"><canvas id="board"></canvas></div>
+      <aside class="go-side">
+        <div class="go-panel">
+          <div class="go-seg go-seg-four" id="playSeg">
+            <button type="button" data-mode="ai" data-level="10" class="on">AI初级</button>
+            <button type="button" data-mode="ai" data-level="15">AI中级</button>
+            <button type="button" data-mode="ai" data-level="20">AI高级</button>
+            <button type="button" data-mode="pvp" data-level="0">双人</button>
+          </div>
+          <div class="go-seg go-seg-three">
+            <button type="button" data-size="7">7 路</button>
+            <button type="button" data-size="13">13 路</button>
+            <button type="button" class="go-hint" id="btnHint">提示</button>
+          </div>
+          <div class="go-acts">
+            <button type="button" id="btnUndo">悔棋</button>
+            <button type="button" id="btnPass">停一手</button>
+            <button type="button" class="go-restart" id="btnRestart">重新开始</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="go-mask" id="mask">
+      <div class="go-dialog">
+        <h2 id="resultTitle">你赢啦！</h2>
+        <div class="go-sub" id="resultSub"></div>
+        <details>
+          <summary>看看分数是怎么算的</summary>
+          <div id="resultScore"></div>
+        </details>
+        <button type="button" class="go-main-btn" id="btnAgain">再来一局</button>
+      </div>
+    </div>
+    <!-- 停一手提醒 -->
+    <div class="go-mask" id="passMask">
+      <div class="go-dialog">
+        <h2>对方停一手啦</h2>
+        <div class="go-sub">如果你也点停一手，这一局就结束，一起数分数。<br>还想继续下，就点继续下。</div>
+        <div class="go-row-btns">
+          <button type="button" id="btnPassKeep">继续下</button>
+          <button type="button" class="go-primary" id="btnPassStop">我也停一手</button>
+        </div>
+      </div>
+    </div>
+    <!-- 重新开始确认 -->
+    <div class="go-mask" id="confirmMask">
+      <div class="go-dialog">
+        <h2>要重新开始吗？</h2>
+        <div class="go-sub">现在下的棋会不见哦</div>
+        <div class="go-row-btns">
+          <button type="button" id="btnKeepGoing">继续下</button>
+          <button type="button" class="go-primary" id="btnConfirmRestart">重新来</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /#chess-weiqi -->
+
+    <!-- ===== 五子棋（chess/wuziqi.js，DOM id 统一 wz- 前缀） ===== -->
+    <div class="chess-pane" id="chess-wuziqi" hidden>
+    <div class="go-layout">
+      <div class="go-topbar">
+        <div class="go-status">
+          <span class="go-item" id="wz-sideB">⚫ 你</span>
+          <span class="go-item" id="wz-sideW">⚪ 电脑</span>
+          <span class="go-item go-turn" id="wz-turnText">轮到你啦</span>
+        </div>
+        <button type="button" class="go-sound-btn" id="wz-btnSound" aria-label="声音开关">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b5c46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>
+            <path d="M15.6 8.5a5 5 0 010 7"/>
+            <path d="M18.2 5.9a8.6 8.6 0 010 12.2"/>
+            <path class="go-sound-slash" d="M3.6 3.6l16.8 16.8"/>
+          </svg>
+        </button>
+      </div>
+      <div class="go-board-box" id="wz-boardBox"><canvas id="wz-board"></canvas></div>
+      <aside class="go-side">
+        <div class="go-panel">
+          <div class="go-seg go-seg-four" id="wz-playSeg">
+            <button type="button" data-mode="ai" data-level="10" class="on">AI初级</button>
+            <button type="button" data-mode="ai" data-level="15">AI中级</button>
+            <button type="button" data-mode="ai" data-level="20">AI高级</button>
+            <button type="button" data-mode="pvp" data-level="0">双人</button>
+          </div>
+          <div class="go-seg go-seg-three">
+            <button type="button" data-size="9">9 路</button>
+            <button type="button" data-size="15">15 路</button>
+            <button type="button" class="go-hint" id="wz-btnHint">提示</button>
+          </div>
+          <div class="go-acts">
+            <button type="button" id="wz-btnUndo">悔棋</button>
+            <button type="button" class="go-restart" id="wz-btnRestart">重新开始</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="go-msg" id="wz-msg"></div>
+
+    <!-- 结果弹窗 -->
+    <div class="go-mask" id="wz-mask">
+      <div class="go-dialog">
+        <h2 id="wz-resultTitle">你赢啦！</h2>
+        <div class="go-sub" id="wz-resultSub"></div>
+        <details>
+          <summary>看看这一局下了多少颗</summary>
+          <div id="wz-resultInfo"></div>
+        </details>
+        <button type="button" class="go-main-btn" id="wz-btnAgain">再来一局</button>
+      </div>
+    </div>
+    <!-- 重新开始确认 -->
+    <div class="go-mask" id="wz-confirmMask">
+      <div class="go-dialog">
+        <h2>要重新开始吗？</h2>
+        <div class="go-sub">现在下的棋会不见哦</div>
+        <div class="go-row-btns">
+          <button type="button" id="wz-btnKeepGoing">继续下</button>
+          <button type="button" class="go-primary" id="wz-btnConfirmRestart">重新来</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /#chess-wuziqi -->
+
+    <!-- ===== 象棋（chess/xiangqi.js，DOM id 统一 xq- 前缀） ===== -->
+    <div class="chess-pane" id="chess-xiangqi" hidden>
+    <div class="go-layout">
+      <div class="go-topbar">
+        <div class="go-status">
+          <span class="go-item" id="xq-sideRed">🔴 你</span>
+          <span class="go-item" id="xq-sideBlack">⚫ 电脑</span>
+          <span class="go-item go-turn" id="xq-turnText">轮到你啦</span>
+        </div>
+        <button type="button" class="go-sound-btn" id="xq-btnSound" aria-label="声音开关">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b5c46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/>
+            <path d="M15.6 8.5a5 5 0 010 7"/>
+            <path d="M18.2 5.9a8.6 8.6 0 010 12.2"/>
+            <path class="go-sound-slash" d="M3.6 3.6l16.8 16.8"/>
+          </svg>
+        </button>
+      </div>
+      <div class="go-board-box" id="xq-boardBox"><canvas id="xq-board"></canvas></div>
+      <aside class="go-side">
+        <div class="go-panel">
+          <div class="go-seg go-seg-four" id="xq-playSeg">
+            <button type="button" data-mode="ai" data-level="10" class="on">AI初级</button>
+            <button type="button" data-mode="ai" data-level="15">AI中级</button>
+            <button type="button" data-mode="ai" data-level="20">AI高级</button>
+            <button type="button" data-mode="pvp" data-level="0">双人</button>
+          </div>
+          <div class="go-acts">
+            <button type="button" class="go-hint" id="xq-btnHint">提示</button>
+            <button type="button" id="xq-btnUndo">悔棋</button>
+            <button type="button" class="go-restart" id="xq-btnRestart">重新开始</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="go-msg" id="xq-msg"></div>
+
+    <!-- 结果弹窗 -->
+    <div class="go-mask" id="xq-mask">
+      <div class="go-dialog">
+        <h2 id="xq-resultTitle">你赢啦！</h2>
+        <div class="go-sub" id="xq-resultSub"></div>
+        <details>
+          <summary>看看这一局走了多少步</summary>
+          <div id="xq-resultInfo"></div>
+        </details>
+        <button type="button" class="go-main-btn" id="xq-btnAgain">再来一局</button>
+      </div>
+    </div>
+    <!-- 重新开始确认 -->
+    <div class="go-mask" id="xq-confirmMask">
+      <div class="go-dialog">
+        <h2>要重新开始吗？</h2>
+        <div class="go-sub">现在下的棋会不见哦</div>
+        <div class="go-row-btns">
+          <button type="button" id="xq-btnKeepGoing">继续下</button>
+          <button type="button" class="go-primary" id="xq-btnConfirmRestart">重新来</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /#chess-xiangqi -->
+  </div>
+
   <!-- ===== 闯关冒险 ===== -->
   <div class="page" id="page-adventure">
     <h2 class="section-title"><svg fill="#C47AFF" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M3 6l3-3h12l3 3v12l-3 3H6l-3-3V6z"/><circle cx="9" cy="10" fill="white" r="1.5"/><circle cx="15" cy="10" fill="white" r="1.5"/><path d="M8 15h8" stroke="white" stroke-linecap="round" stroke-width="1.5"/></svg> 闯关冒险</h2>
@@ -2736,6 +3263,24 @@ body {
     </div>
   </div>
 
+  <!-- ===== 错题复仇（v1.0.3 新增：把错题本做成独立小关卡，答对给 2 颗星） ===== -->
+  <div class="page" id="page-wrong">
+    <h2 class="section-title"><svg fill="#FF6B6B" height="24" viewBox="0 0 24 24" width="24" style="vertical-align:middle"><path d="M12 2l8 3.5v6c0 5-3.4 9.3-8 10.5-4.6-1.2-8-5.5-8-10.5v-6L12 2z" fill="none" stroke="#FF6B6B" stroke-width="1.8"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6" fill="none" stroke="#FF6B6B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> 错题复仇</h2>
+    <div class="adventure-header">
+      <div class="adv-head-row">
+        <div class="level-info" id="wrongLevelInfo">错题复仇</div>
+        <div class="adv-head-right" id="wrongHeadRight">未开始</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="wrongProgressBar" style="width:0%"></div></div>
+      <div class="adv-head-tip" id="wrongHeadTip">答对 1 题得 2 颗星；答对后该题不再出现</div>
+    </div>
+    <div class="adventure-question" id="wrongQuestion">
+      <div class="q-text" id="wrongQText">把做错过的题再练一遍，答对就有双倍星星。</div>
+      <div class="adventure-options" id="wrongOptions"></div>
+      <button class="next-btn" id="wrongStartBtn" onclick="startWrongRush()">开始复仇</button>
+    </div>
+  </div>
+
   <!-- ===== 关于与帮助（v2.79：未成年人保护、投诉举报渠道、隐私政策全文） ===== -->
   <div class="page" id="page-about">
     <h2 class="section-title">关于与帮助</h2>
@@ -2743,10 +3288,18 @@ body {
     <div class="about-card">
       <h3>应用信息</h3>
       <p><strong>应用名称：</strong>宝贝学习乐园</p>
-      <p><strong>当前版本：</strong>v2.79</p>
+      <p><strong>当前版本：</strong>v2.82</p>
       <p><strong>开发者：</strong>柳遥（个人开发者）</p>
       <p><strong>包名：</strong>com.badi.learningpark</p>
       <p><strong>应用类型：</strong>单机离线应用，不申请网络权限</p>
+    </div>
+
+    <!-- v1.0.3：新增更新内容，只列最近三个版本，每条一句话 -->
+    <div class="about-card">
+      <h3>更新内容</h3>
+      <p><strong>2.82</strong>　修复切页后发音不停；闯关错题收进错题本；新增数学应用题与 1-2 年级题库；优化图谱标签、数独、排序、拼读反馈
+      <p><strong>2.81</strong>　新增 AI 下棋（围棋 / 五子棋 / 象棋）；返回键逐级退回；手机锁定竖屏
+      <p><strong>2.80</strong>　新增错题复仇；底部导航改悬浮玻璃条；首页统计改一排；修复按钮配色
     </div>
 
     <div class="about-card">
@@ -2756,7 +3309,7 @@ body {
     </div>
 
     <div class="about-card">
-      <h3>投诉与举报</h3>
+      <h3 id="tousuTitle">投诉与举报</h3>
       <p>如您发现应用中存在任何不当内容、功能异常或其他问题，可通过以下渠道向我们举报，我们承诺及时受理并处理：</p>
       <p><strong>举报邮箱：</strong><a href="mailto:2057792053@qq.com">2057792053@qq.com</a></p>
       <p><strong>举报电话：</strong><a href="tel:18671952770">18671952770</a></p>
@@ -2805,6 +3358,7 @@ body {
 <script src="poems100_pinyin.js"></script>
 <script src="chinese-bank.js"></script>
 <script src="science-bank.js"></script>
+<script src="apply-bank.js"></script>
 <script>
 /* ========================================
    宝贝学习乐园 - 核心逻辑
@@ -2846,11 +3400,13 @@ let totalCorrect = getData('totalCorrect', 0);
 })();
 
 function updateStarDisplay() {
-  document.getElementById('starNum').textContent = stars;
+  const 星数元素 = document.getElementById('starNum');
+  if (星数元素) 星数元素.textContent = stars;  // v1.0.2：浮动星星计数器已移除，此处做空值保护
   document.getElementById('homeStars').textContent = stars;
   document.getElementById('homeLevels').textContent = levels;
   document.getElementById('homeBadges').textContent = badges.length;
   document.getElementById('homeQuestions').textContent = totalCorrect;
+  try { 刷新错题角标(); } catch (e) {}   // v1.0.3：星星刷新时同步错题角标
 }
 
 function addStars(n) {
@@ -3028,6 +3584,21 @@ function playAudio(file, fallbackText, fallbackLang, times) {
   }
 }
 
+/* v1.0.6：立刻停掉正在播的发音（切页 / 切子题型时调用），mp3 与系统语音两路都停 */
+function 停止当前发音() {
+  try {
+    if (currentAudio) {
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
+      currentAudio.pause();
+      try { currentAudio.currentTime = 0; } catch (e) {}
+      currentAudio = null;
+    }
+  } catch (e) {}
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  audioNeedUnlock = false;
+}
+
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function pad3(n) { return (n < 10 ? '00' : (n < 100 ? '0' : '')) + n; }
 
@@ -3123,20 +3694,238 @@ function createHistory() {
 }
 
 // ========== 页面导航 ==========
-function switchPage(pageName) {
+// v1.0.5：页面历史栈——系统返回手势 / 返回键先退回上一页，回到首页后再按才退出 App
+// （配合 Index.ets 的 onBackPress：accessBackward() 为真就 Web 后退一步，触发下面的 popstate）
+let 当前页 = 'home';
+try { history.replaceState({ 宝乐园页: 'home' }, ''); } catch (e) {}
+window.addEventListener('popstate', function (e) {
+  const 目标页 = (e && e.state && e.state.宝乐园页) || 'home';
+  switchPage(目标页, true);
+});
+
+/* v1.0.2：首页"投诉与举报"直达入口——切到关于页并滚动定位到举报章节，让举报入口更醒目 */
+function 跳转投诉举报() {
+  switchPage('about');
+  setTimeout(function () {
+    const 举报标题 = document.getElementById('tousuTitle');
+    if (举报标题) 举报标题.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
+}
+
+function switchPage(pageName, 不记历史) {
+  const 目标节点 = document.getElementById('page-' + pageName);
+  if (!目标节点) return;
+  // v1.0.6：切页立即停掉正在播的英语发音 / 古诗朗读 / 系统语音，避免声音跟到别的科目
+  停止当前发音();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + pageName).classList.add('active');
+  目标节点.classList.add('active');
   document.querySelectorAll('.sidebar .nav-item').forEach(n => {
     n.classList.toggle('active', n.dataset.page === pageName);
   });
   document.querySelectorAll('.bottom-tabs .tab-item').forEach(t => {
     t.classList.toggle('active', t.dataset.page === pageName);
   });
+  // 历史栈：只有切换到新页面才压栈（防止同页重复点导致要按多次返回）
+  if (!不记历史 && pageName !== 当前页) {
+    try { history.pushState({ 宝乐园页: pageName }, ''); } catch (e) {}
+  }
+  当前页 = pageName;
   // 进入页面时刷新首页数据
   if (pageName === 'home') updateStarDisplay();
   // 进入知识图谱页时初始化 / 刷新 ECharts（页面隐藏时容器无尺寸，不能提前建图）
   if (pageName === 'graph') kgv进入页面();
+  // 进入下棋页：初始化当前选中棋种并按容器宽度重算尺寸（v1.0.5）
+  if (pageName === 'go' && typeof window.进入下棋页 === 'function') window.进入下棋页();
+  // 进入错题复仇页：刷新角标与入口状态（v1.0.3）
+  if (pageName === 'wrong' && typeof 进入错题复仇 === 'function') 进入错题复仇();
+  // 底部导航滑块同步（v1.0.3）
+  if (typeof window.更新底部滑块 === 'function') window.更新底部滑块(pageName);
 }
+
+// ========== AI 下棋：围棋 / 五子棋 / 象棋 三棋切换（v1.0.5） ==========
+let 当前棋种 = 'weiqi';
+const 棋入口函数 = { weiqi: '围棋进入页面', wuziqi: '五子棋进入页面', xiangqi: '象棋进入页面' };
+function 切换棋种(名) {
+  if (!棋入口函数[名]) return;
+  当前棋种 = 名;
+  document.querySelectorAll('#chessTabs button').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.chess === 名);
+  });
+  ['weiqi', 'wuziqi', 'xiangqi'].forEach(function (k) {
+    const pane = document.getElementById('chess-' + k);
+    if (pane) pane.hidden = (k !== 名);
+  });
+  const 入口 = window[棋入口函数[名]];
+  if (typeof 入口 === 'function') 入口();
+}
+document.querySelectorAll('#chessTabs button').forEach(function (b) {
+  b.addEventListener('click', function () { 切换棋种(b.dataset.chess); });
+});
+window.进入下棋页 = function () { 切换棋种(当前棋种); };
+
+// ========== 底部导航跟手滑块（v1.0.3 新增） ==========
+// 手指在导航条上左右拖动时，浅蓝水滴滑块实时跟随手指；松手按位移吸附到最近一项并切换页面。
+// 位置只改 transform / width（走合成层，不触发重排），拖拽期间关闭过渡与形变动画。
+(function 初始化底部滑块() {
+  const 内层 = document.querySelector('.bottom-tabs .tabs-inner');
+  const 滑块 = document.getElementById('tabIndicator');
+  if (!内层 || !滑块) return;
+
+  let 项表 = [];
+  let 度量 = [];
+  let 当前 = 0;
+  let 拖拽 = null;
+  let 拦截点击 = false;
+  const 滑块外扩 = 12;   // 滑块比单项略宽，水泡才包得住图标与文字
+
+  function 取项() {
+    项表 = Array.from(内层.querySelectorAll('.tab-item')).filter(function (el) {
+      return getComputedStyle(el).display !== 'none';
+    });
+  }
+
+  function 量尺寸() {
+    取项();
+    度量 = 项表.map(function (el) { return { x: el.offsetLeft, w: el.offsetWidth }; });
+    const 活动 = 项表.findIndex(function (el) { return el.classList.contains('active'); });
+    当前 = 活动 >= 0 ? 活动 : 0;
+    if (!度量[当前]) return;
+    滑块.classList.add('拖动中');
+    滑块.style.width = (度量[当前].w + 滑块外扩) + 'px';
+    滑块.style.transform = 'translateX(' + (度量[当前].x - 滑块外扩 / 2) + 'px)';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { 滑块.classList.remove('拖动中'); });
+    });
+  }
+
+  function 就近索引(x) {
+    let 目标 = 0;
+    let 最近 = Infinity;
+    度量.forEach(function (m, i) {
+      const d = Math.abs(m.x - x);
+      if (d < 最近) { 最近 = d; 目标 = i; }
+    });
+    return 目标;
+  }
+
+  function 清临时高亮() {
+    项表.forEach(function (el) { el.classList.remove('临时选中'); });
+  }
+
+  function 定位到(索引, 动画) {
+    if (!度量[索引]) return;
+    索引 = Math.max(0, Math.min(度量.length - 1, 索引));
+    if (!动画) 滑块.classList.add('拖动中');
+    滑块.style.width = (度量[索引].w + 滑块外扩) + 'px';
+    滑块.style.transform = 'translateX(' + (度量[索引].x - 滑块外扩 / 2) + 'px)';
+    if (!动画) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { 滑块.classList.remove('拖动中'); });
+      });
+    }
+  }
+
+  // 供 switchPage 调用：页面切换后同步滑块
+  window.更新底部滑块 = function (pageName) {
+    取项();
+    const 索引 = 项表.findIndex(function (el) { return el.dataset.page === pageName; });
+    if (索引 < 0) return;
+    当前 = 索引;
+    定位到(索引, true);
+  };
+
+  内层.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.buttons !== 1) return;
+    if (!度量.length) 量尺寸();
+    if (!度量[当前]) return;
+    // v1.0.3：只记起点，先不捕获指针。
+    // 一按下就 setPointerCapture 会把后续 click 改派到捕获元素，导致轻点 tab 不切页
+    拖拽 = { 起X: e.clientX, 起索引: 当前, 位移: 0, 已捕获: false };
+  });
+
+  内层.addEventListener('pointermove', function (e) {
+    if (!拖拽) return;
+    const 位移 = e.clientX - 拖拽.起X;
+    拖拽.位移 = 位移;
+    // 位移不足 6px 视为轻点，完全交给原生 click，不介入
+    if (!拖拽.已捕获) {
+      if (Math.abs(位移) < 6) return;
+      拖拽.已捕获 = true;
+      滑块.classList.add('拖动中');
+      内层.classList.add('拖拽中');
+      try { 内层.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    const 基准 = 度量[拖拽.起索引];
+    if (!基准) return;
+    // 1:1 跟手，越界时阻尼到 0.25，做出橡皮筋感
+    let x = (基准.x - 滑块外扩 / 2) + 位移;
+    const 最小x = 度量[0].x - 滑块外扩 / 2;
+    const 最大x = 度量[度量.length - 1].x - 滑块外扩 / 2;
+    if (x < 最小x) x = 最小x + (x - 最小x) * 0.25;
+    if (x > 最大x) x = 最大x + (x - 最大x) * 0.25;
+    滑块.style.transform = 'translateX(' + x + 'px)';
+    const 近 = 就近索引(基准.x + 位移);
+    项表.forEach(function (el, i) { el.classList.toggle('临时选中', i === 近); });
+    if (e.pointerType !== 'mouse') e.preventDefault();
+  });
+
+  function 结束拖拽(e) {
+    if (!拖拽) return;
+    // 兼容"合成滑动没有中间 move"的场景：抬起位置就是终点
+    if (e && typeof e.clientX === 'number') {
+      拖拽.位移 = e.clientX - 拖拽.起X;
+    }
+    const 位移 = 拖拽.位移;
+    const 起索引 = 拖拽.起索引;
+    const 已捕获 = 拖拽.已捕获;
+    拖拽 = null;
+    滑块.classList.remove('拖动中');
+    内层.classList.remove('拖拽中');
+    清临时高亮();
+    if (!度量[起索引]) return;
+
+    // 吸附到距离滑块当前位置最近的一项（可跨多项）；几乎没动则回原位
+    let 目标 = 起索引;
+    if (Math.abs(位移) >= 8) {
+      const 条x = 度量[起索引].x + 位移;
+      let 最近 = Infinity;
+      度量.forEach(function (m, i) {
+        const d = Math.abs(m.x - 条x);
+        if (d < 最近) { 最近 = d; 目标 = i; }
+      });
+    }
+    if (目标 !== 起索引) {
+      拦截点击 = true;
+      // 兜底：若拖拽后没有跟随 click（如手势被系统接管），600ms 后自动解除，避免后续点击全被吞
+      setTimeout(function () { 拦截点击 = false; }, 600);
+      当前 = 目标;
+      定位到(目标, true);
+      switchPage(项表[目标].dataset.page);
+    } else if (已捕获) {
+      当前 = 起索引;
+      定位到(起索引, true);
+    }
+    // 未捕获且未切换：完全交给原生 click
+    if (e && e.pointerId !== undefined) {
+      try { 内层.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+  }
+
+  内层.addEventListener('pointerup', 结束拖拽);
+  内层.addEventListener('pointercancel', 结束拖拽);
+
+  // 拖拽后随手指抬起会产生一次 click，这里吞掉，避免重复切页
+  内层.addEventListener('click', function (e) {
+    if (!拦截点击) return;
+    拦截点击 = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  window.addEventListener('resize', function () { setTimeout(量尺寸, 80); });
+  window.addEventListener('load', 量尺寸);
+  setTimeout(量尺寸, 0);
+})();
 
 // 绑定导航事件
 document.querySelectorAll('[data-page]').forEach(el => {
@@ -3147,6 +3936,7 @@ document.querySelectorAll('[data-page]').forEach(el => {
 document.querySelectorAll('.sub-tabs').forEach(tabGroup => {
   tabGroup.querySelectorAll('.sub-tab').forEach(tab => {
     tab.addEventListener('click', () => {
+      停止当前发音();   // v1.0.6：切子题型也先停掉正在播的发音
       tabGroup.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const target = tab.dataset.subtab;
@@ -3208,7 +3998,7 @@ function generateMatchQuestion(data) {
       if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
       if (letter === matchAnswer) {
         btn.classList.add('correct');
-        showToast('太棒了！🎉');
+        showToast('答对啦！🎉');
         addStars(1);
         addCorrect();
         showStarAnimation(btn.getBoundingClientRect().x, btn.getBoundingClientRect().y);
@@ -3217,7 +4007,7 @@ function generateMatchQuestion(data) {
       } else {
         btn.classList.add('wrong');
         playWrongSound();
-        showToast('再试试哦 💪');
+        showToast('再想想哦 💪');
       }
     });
     container.appendChild(btn);
@@ -3277,7 +4067,13 @@ const phonicsData = [
     card.style.borderTopColor = colors[i % colors.length];
     card.innerHTML = `<div class="pc-letter">${p.l}</div><div class="pc-sound">${p.s}</div>`
       + `<div class="pc-emoji">${p.e}</div><div class="pc-word">${p.w}</div>`;
-    card.addEventListener('click', () => { playAudio('phonics_' + pad2(i) + '.mp3', p.l.split(' ')[0] + ', ' + p.w, 'en-US'); });
+    card.addEventListener('click', () => {
+      // v1.0.6：点击先高亮/放大卡片再发音，给出可见反馈
+      document.querySelectorAll('.phonics-card.playing').forEach(c => c.classList.remove('playing'));
+      card.classList.add('playing');
+      setTimeout(() => card.classList.remove('playing'), 700);
+      playAudio('phonics_' + pad2(i) + '.mp3', p.l.split(' ')[0] + ', ' + p.w, 'en-US');
+    });
     grid.appendChild(card);
   });
 })();
@@ -3408,7 +4204,159 @@ const EN_WORDS = [
   { w:'picture', c:'图画', e:'🖼️', lv:5 }, { w:'homework', c:'作业', e:'📝', lv:7 }, { w:'week', c:'星期；周', e:'📆', lv:6 },
   { w:'year', c:'年', e:'🗓️', lv:5 }, { w:'today', c:'今天', e:'📍', lv:5 }, { w:'tomorrow', c:'明天', e:'➡️', lv:6 },
   { w:'birthday', c:'生日', e:'🎂', lv:4 }, { w:'festival', c:'节日', e:'🏮', lv:8 }, { w:'spring', c:'春天', e:'🌱', lv:5 },
-  { w:'summer', c:'夏天', e:'🏖️', lv:5 }, { w:'autumn', c:'秋天', e:'🍂', lv:7 }, { w:'winter', c:'冬天', e:'⛄', lv:6 }
+  { w:'summer', c:'夏天', e:'🏖️', lv:5 }, { w:'autumn', c:'秋天', e:'🍂', lv:7 }, { w:'winter', c:'冬天', e:'⛄', lv:6 },
+  // ============ v1.0.6 新增：1-2 年级英语词汇（导入自正贤学习平台候选，151 词；暂无音频，不进听音选词） ============
+  { w:"hear", c:"听见", e:'', lv:1, 无音频:1 },
+  { w:"skip", c:"跳绳", e:'', lv:1, 无音频:1 },
+  { w:"make", c:"做", e:'', lv:1, 无音频:1 },
+  { w:"in", c:"在里面", e:'', lv:1, 无音频:1 },
+  { w:"rope", c:"绳子", e:'', lv:1, 无音频:1 },
+  { w:"doll", c:"玩具娃娃", e:'', lv:1, 无音频:1 },
+  { w:"see", c:"看见", e:'', lv:1, 无音频:1 },
+  { w:"song", c:"歌曲", e:'', lv:1, 无音频:1 },
+  { w:"and", c:"和", e:'', lv:1, 无音频:1 },
+  { w:"lie", c:"说谎", e:'', lv:1, 无音频:1 },
+  { w:"like", c:"喜欢", e:'', lv:1, 无音频:1 },
+  { w:"to", c:"到", e:'', lv:1, 无音频:1 },
+  { w:"how", c:"怎么样", e:'', lv:1, 无音频:1 },
+  { w:"poor", c:"可怜的", e:'', lv:1, 无音频:1 },
+  { w:"food", c:"食物", e:'', lv:1, 无音频:1 },
+  { w:"help", c:"帮助", e:'', lv:1, 无音频:1 },
+  { w:"need", c:"需要", e:'', lv:1, 无音频:1 },
+  { w:"tell", c:"告诉", e:'', lv:1, 无音频:1 },
+  { w:"ride", c:"骑", e:'', lv:1, 无音频:1 },
+  { w:"card", c:"贺卡", e:'', lv:1, 无音频:1 },
+  { w:"for", c:"给", e:'', lv:1, 无音频:1 },
+  { w:"fold", c:"折", e:'', lv:1, 无音频:1 },
+  { w:"teatime", c:"茶点时间", e:'', lv:1, 无音频:1 },
+  { w:"playtime", c:"游戏时间", e:'', lv:1, 无音频:1 },
+  { w:"party", c:"派对", e:'', lv:1, 无音频:1 },
+  { w:"farmer", c:"农夫", e:'', lv:1, 无音频:1 },
+  { w:"activity", c:"活动", e:'', lv:1, 无音频:1 },
+  { w:"dress", c:"连衣裙", e:'', lv:1, 无音频:1 },
+  { w:"new year", c:"新年", e:'', lv:1, 无音频:1 },
+  { w:"very much", c:"非常", e:'', lv:1, 无音频:1 },
+  { w:"beach", c:"沙滩", e:'', lv:1, 无音频:1 },
+  { w:"blouse", c:"女式衬衫", e:'', lv:1, 无音频:1 },
+  { w:"rainy", c:"有雨的", e:'', lv:1, 无音频:1 },
+  { w:"weather", c:"天气", e:'', lv:1, 无音频:1 },
+  { w:"season", c:"季节", e:'', lv:1, 无音频:1 },
+  { w:"outside", c:"在外面", e:'', lv:1, 无音频:1 },
+  { w:"sweet", c:"糖果", e:'', lv:1, 无音频:1 },
+  { w:"where", c:"哪里", e:'', lv:1, 无音频:1 },
+  { w:"super", c:"超级的", e:'', lv:1, 无音频:1 },
+  { w:"cloudy", c:"多云的", e:'', lv:1, 无音频:1 },
+  { w:"football", c:"足球", e:'', lv:1, 无音频:1 },
+  { w:"bicycle", c:"自行车", e:'', lv:1, 无音频:1 },
+  { w:"toy shop", c:"玩具店", e:'', lv:1, 无音频:1 },
+  { w:"stand up", c:"站起来", e:'', lv:1, 无音频:1 },
+  { w:"shopping", c:"购物", e:'', lv:1, 无音频:1 },
+  { w:"firecracker", c:"鞭炮", e:'', lv:1, 无音频:1 },
+  { w:"shorts", c:"短裤", e:'', lv:1, 无音频:1 },
+  { w:"run away", c:"逃跑", e:'', lv:1, 无音频:1 },
+  { w:"jelly", c:"果冻", e:'', lv:1, 无音频:1 },
+  { w:"smell", c:"闻", e:'', lv:1, 无音频:1 },
+  { w:"taste", c:"尝", e:'', lv:1, 无音频:1 },
+  { w:"firework", c:"烟花", e:'', lv:1, 无音频:1 },
+  { w:"sunny", c:"晴朗的", e:'', lv:1, 无音频:1 },
+  { w:"windy", c:"有风的", e:'', lv:1, 无音频:1 },
+  { w:"zebra", c:"斑马", e:'', lv:2, 无音频:1 },
+  { w:"tired", c:"疲倦的", e:'', lv:2, 无音频:1 },
+  { w:"hippo", c:"河马", e:'', lv:2, 无音频:1 },
+  { w:"skate", c:"滑冰", e:'', lv:2, 无音频:1 },
+  { w:"on", c:"在上面", e:'', lv:2, 无音频:1 },
+  { w:"blow", c:"吹", e:'', lv:2, 无音频:1 },
+  { w:"don't", c:"不要", e:'', lv:2, 无音频:1 },
+  { w:"pick", c:"摘", e:'', lv:2, 无音频:1 },
+  { w:"idea", c:"想法", e:'', lv:2, 无音频:1 },
+  { w:"house", c:"房屋", e:'', lv:2, 无音频:1 },
+  { w:"fruit", c:"水果", e:'', lv:2, 无音频:1 },
+  { w:"ready", c:"准备好的", e:'', lv:2, 无音频:1 },
+  { w:"hard", c:"坚硬的", e:'', lv:2, 无音频:1 },
+  { w:"thing", c:"东西", e:'', lv:2, 无音频:1 },
+  { w:"let's", c:"让我们", e:'', lv:2, 无音频:1 },
+  { w:"ant", c:"蚂蚁", e:'', lv:2, 无音频:1 },
+  { w:"dove", c:"鸽子", e:'', lv:2, 无音频:1 },
+  { w:"tie", c:"系", e:'', lv:2, 无音频:1 },
+  { w:"feel", c:"感觉", e:'', lv:2, 无音频:1 },
+  { w:"rule", c:"规则", e:'', lv:2, 无音频:1 },
+  { w:"soft", c:"软的", e:'', lv:2, 无音频:1 },
+  { w:"the", c:"这", e:'', lv:2, 无音频:1 },
+  { w:"swan", c:"天鹅", e:'', lv:2, 无音频:1 },
+  { w:"sure", c:"当然", e:'', lv:2, 无音频:1 },
+  { w:"cute", c:"可爱的", e:'', lv:2, 无音频:1 },
+  { w:"put", c:"放", e:'', lv:2, 无音频:1 },
+  { w:"cut", c:"切", e:'', lv:2, 无音频:1 },
+  { w:"slide", c:"滑梯", e:'', lv:2, 无音频:1 },
+  { w:"watch", c:"手表", e:'', lv:2, 无音频:1 },
+  { w:"light", c:"灯", e:'', lv:2, 无音频:1 },
+  { w:"can't", c:"不能", e:'', lv:2, 无音频:1 },
+  { w:"has", c:"有", e:'', lv:2, 无音频:1 },
+  { w:"are", c:"是", e:'', lv:2, 无音频:1 },
+  { w:"nice", c:"友好的", e:'', lv:2, 无音频:1 },
+  { w:"salad", c:"色拉", e:'', lv:2, 无音频:1 },
+  { w:"work", c:"工作", e:'', lv:2, 无音频:1 },
+  { w:"coat", c:"外套", e:'', lv:2, 无音频:1 },
+  { w:"so", c:"这么", e:'', lv:2, 无音频:1 },
+  { w:"wild", c:"野生的", e:'', lv:2, 无音频:1 },
+  { w:"some", c:"一些", e:'', lv:2, 无音频:1 },
+  { w:"want", c:"想要", e:'', lv:2, 无音频:1 },
+  { w:"your", c:"你的", e:'', lv:2, 无音频:1 },
+  { w:"now", c:"现在", e:'', lv:2, 无音频:1 },
+  { w:"cry", c:"哭泣", e:'', lv:2, 无音频:1 },
+  { w:"stop", c:"停止", e:'', lv:2, 无音频:1 },
+  { w:"bowl", c:"碗", e:'', lv:2, 无音频:1 },
+  { w:"king", c:"国王", e:'', lv:2, 无音频:1 },
+  { w:"wait", c:"等待", e:'', lv:2, 无音频:1 },
+  { w:"too", c:"太", e:'', lv:2, 无音频:1 },
+  { w:"traffic", c:"交通", e:'', lv:2, 无音频:1 },
+  { w:"beside", c:"在旁边", e:'', lv:2, 无音频:1 },
+  { w:"dinner", c:"晚餐", e:'', lv:2, 无音频:1 },
+  { w:"bright", c:"明亮的", e:'', lv:2, 无音频:1 },
+  { w:"swing", c:"秋千", e:'', lv:2, 无音频:1 },
+  { w:"would like", c:"想要", e:'', lv:2, 无音频:1 },
+  { w:"pencil case", c:"铅笔盒", e:'', lv:2, 无音频:1 },
+  { w:"chopsticks", c:"筷子", e:'', lv:2, 无音频:1 },
+  { w:"running", c:"跑步", e:'', lv:2, 无音频:1 },
+  { w:"ride a bicycle", c:"骑自行车", e:'', lv:2, 无音频:1 },
+  { w:"insect", c:"昆虫", e:'', lv:2, 无音频:1 },
+  { w:"go out", c:"外出", e:'', lv:2, 无音频:1 },
+  { w:"play yo-yo", c:"玩溜溜球", e:'', lv:2, 无音频:1 },
+  { w:"together", c:"在一起", e:'', lv:2, 无音频:1 },
+  { w:"skating", c:"滑冰", e:'', lv:2, 无音频:1 },
+  { w:"flying", c:"飞翔", e:'', lv:2, 无音频:1 },
+  { w:"nightingale", c:"夜莺", e:'', lv:2, 无音频:1 },
+  { w:"thirsty", c:"口渴的", e:'', lv:2, 无音频:1 },
+  { w:"fly around", c:"飞来飞去", e:'', lv:2, 无音频:1 },
+  { w:"hopping", c:"单脚跳", e:'', lv:2, 无音频:1 },
+  { w:"morning", c:"早晨", e:'', lv:2, 无音频:1 },
+  { w:"guess", c:"猜", e:'', lv:2, 无音频:1 },
+  { w:"climb", c:"爬", e:'', lv:2, 无音频:1 },
+  { w:"play football", c:"踢足球", e:'', lv:2, 无音频:1 },
+  { w:"shirt", c:"衬衫", e:'', lv:2, 无音频:1 },
+  { w:"balloon", c:"气球", e:'', lv:2, 无音频:1 },
+  { w:"playground", c:"游戏场", e:'', lv:2, 无音频:1 },
+  { w:"giraffe", c:"长颈鹿", e:'', lv:2, 无音频:1 },
+  { w:"animal", c:"动物", e:'', lv:2, 无音频:1 },
+  { w:"trousers", c:"裤子", e:'', lv:2, 无音频:1 },
+  { w:"Teacher's Day", c:"教师节", e:'', lv:2, 无音频:1 },
+  { w:"fly a kite", c:"放风筝", e:'', lv:2, 无音频:1 },
+  { w:"queen bee", c:"蜂王", e:'', lv:2, 无音频:1 },
+  { w:"sleeping", c:"睡觉", e:'', lv:2, 无音频:1 },
+  { w:"swimming", c:"游泳", e:'', lv:2, 无音频:1 },
+  { w:"seesaw", c:"跷跷板", e:'', lv:2, 无音频:1 },
+  { w:"riding", c:"骑", e:'', lv:2, 无音频:1 },
+  { w:"jellyfish", c:"水母", e:'', lv:2, 无音频:1 },
+  { w:"skipping", c:"跳绳", e:'', lv:2, 无音频:1 },
+  { w:"want to", c:"想做", e:'', lv:2, 无音频:1 },
+  { w:"look at", c:"看", e:'', lv:2, 无音频:1 },
+  { w:"sweater", c:"毛衣", e:'', lv:2, 无音频:1 },
+  { w:"play cards", c:"打牌", e:'', lv:2, 无音频:1 },
+  { w:"run around", c:"跑来跑去", e:'', lv:2, 无音频:1 },
+  { w:"touch", c:"触摸", e:'', lv:2, 无音频:1 },
+  { w:"little", c:"小的", e:'', lv:2, 无音频:1 },
+  { w:"hungry", c:"饥饿的", e:'', lv:2, 无音频:1 },
+  { w:"very well", c:"很好", e:'', lv:2, 无音频:1 }
 ];
 
 // 给词条编号音频文件名：字母条目用 letter_00~25.mp3，普通词依次 word_000、word_001...
@@ -3416,6 +4364,7 @@ const EN_WORDS = [
   let 序号 = 0;
   EN_WORDS.forEach(function(t, i) {
     if (t.L) { t.aud = 'letter_' + pad2(i) + '.mp3'; }
+    else if (t.无音频) { t.aud = ''; }   // v1.0.6：新补的词暂无音频，不占 word 编号
     else { t.aud = 'word_' + pad3(序号) + '.mp3'; 序号++; }
   });
 })();
@@ -3443,8 +4392,8 @@ function engLevelUp(模块) {
 function updateEngLevelTag() {
   const 标1 = document.getElementById('lookLevelTag');
   const 标2 = document.getElementById('pickLevelTag');
-  if (标1) 标1.textContent = '第 ' + engLevel['看词选图'] + ' 关' + (engLevel['看词选图'] >= ENG_LEVEL_MAX ? ' · 已通关' : ' · 本关 ' + (engDone['看词选图'] || 0) + '/' + LEVEL_NEED + ' 题');
-  if (标2) 标2.textContent = '第 ' + engLevel['听音选词'] + ' 关' + (engLevel['听音选词'] >= ENG_LEVEL_MAX ? ' · 已通关' : ' · 本关 ' + (engDone['听音选词'] || 0) + '/' + LEVEL_NEED + ' 题');
+  if (标1) 标1.textContent = '第 ' + engLevel['看词选图'] + ' 关' + (engLevel['看词选图'] >= ENG_LEVEL_MAX ? ' · 已通关' : ' · 本关第 ' + Math.min(LEVEL_NEED, (engDone['看词选图'] || 0) + 1) + '/' + LEVEL_NEED + ' 题');
+  if (标2) 标2.textContent = '第 ' + engLevel['听音选词'] + ' 关' + (engLevel['听音选词'] >= ENG_LEVEL_MAX ? ' · 已通关' : ' · 本关第 ' + Math.min(LEVEL_NEED, (engDone['听音选词'] || 0) + 1) + '/' + LEVEL_NEED + ' 题');
 }
 
 // v2.75：听音选词 / 英译中 前三关使用固定主题池，第 4 关起回落到原有「难度递增」逻辑
@@ -3476,6 +4425,7 @@ function 抽词池(关卡, 需要有图, 模块) {
   return EN_WORDS.filter(function(t) {
     if (t.lv > 关卡 + 1) return false;
     if (需要有图 && (!t.e || t.L)) return false;
+    if (模块 === '听音选词' && !t.aud) return false;   // v1.0.6：无音频的新词不进听音选词
     return true;
   });
 }
@@ -3491,6 +4441,8 @@ function 抽干扰池(关卡, 模块) {
 // 播放一个词条的发音（进入页面后才播；字母用 letter 音频，单词用预生成 mp3，缺文件自动回退）
 function 播词条(t, 次数) {
   if (!listenPageEntered) return;
+  const 页 = document.getElementById('page-alphabet');
+  if (!页 || !页.classList.contains('active')) return;   // v1.0.6：已离开英语岛就不补播（防 300/400ms 延时漏网）
   playAudio(t.aud, t.w, 'en-US', 次数 || 1);
 }
 
@@ -3562,7 +4514,7 @@ function generateListenQuestion(data) {
         btn.classList.add('correct');
         document.getElementById('listenAnswer').textContent = '✅ ' + target.w + ' ' + target.c;
         播词条(target, 2);
-        showToast('选对啦！🎉');
+        showToast('答对啦！🎉');
         addStars(1);
         addCorrect();
         engLevelUp('看词选图');
@@ -3572,7 +4524,7 @@ function generateListenQuestion(data) {
       } else {
         btn.classList.add('wrong');
         playWrongSound();
-        showToast('再想想 💪');
+        showToast('再想想哦 💪');
         记错题('看词选图', { i: listenAnswerIdx }, { q: '选出「' + listenAnswerWord + '」的中文意思', opts: arr.map(x => x.c), ans: target.c });
       }
     });
@@ -3644,7 +4596,7 @@ function generatePickQuestion(data) {
         btn.classList.add('correct');
         document.getElementById('pickAnswer').textContent = '✅ ' + target.w + ' ' + target.c;
         播词条(target, 2);
-        showToast('选对啦！🎉');
+        showToast('答对啦！🎉');
         addStars(1);
         addCorrect();
         engLevelUp('听音选词');
@@ -3654,7 +4606,7 @@ function generatePickQuestion(data) {
       } else {
         btn.classList.add('wrong');
         playWrongSound();
-        showToast('再听一遍试试 💪');
+        showToast('再想想哦 💪');
         记错题('听音选词', { i: EN_WORDS.indexOf(target) }, { q: '听发音选出正确的单词（音频：' + target.w + '）', opts: arr.map(x => x.w), ans: target.w });
       }
     });
@@ -3826,8 +4778,8 @@ function generatePoemQuiz(data) {
       </div>
       <div class="quiz-right">
         <div class="logic-title" style="margin-bottom:12px">${qText}</div>
-        <div class="logic-options" style="display:flex; flex-direction:column; gap:10px;">${shuffled.map(o =>
-          `<button class="logic-btn" style="width:100%; max-width:none; height:auto; min-height:52px; font-size:18px; padding:10px 14px;" data-val="${o}">${o}</button>`
+        <div class="logic-options" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">${shuffled.map(o =>
+          `<button class="logic-btn" style="width:100%; max-width:none; height:auto; min-height:44px; font-size:16px; padding:8px 10px;" data-val="${o}">${o}</button>`
         ).join('')}</div>
         <div style="display:flex; gap:10px; margin-top:14px;">
           <button class="next-btn prev-btn" style="flex:1; background:var(--blue);" onclick="prevPoemQuiz()">上一题</button>
@@ -3927,10 +4879,10 @@ function generateChinQuiz(data) {
     <div class="logic-options" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; max-width:560px; margin:0 auto;">${arr.map(o =>
       `<button class="logic-btn" style="width:100%; max-width:none; height:auto; min-height:56px; font-size:18px; padding:12px 16px;" data-val="${o}">${o}</button>`
     ).join('')}</div>
-    <div id="chinAnswer" style="margin-top:14px; min-height:30px; font-size:17px; color:var(--purple)"></div>
+    <div id="chinAnswer" style="font-size:17px; color:var(--purple)"></div>
     <div style="display:flex; gap:14px; justify-content:center; margin-top:14px;">
-      <button class="next-btn prev-btn" style="flex:none; width:170px; background:var(--blue);" onclick="prevChinQuiz()">上一题</button>
-      <button class="next-btn" style="flex:none; width:170px;" onclick="generateChinQuiz()">下一题</button>
+      <button class="next-btn prev-btn" style="flex:1; max-width:170px; min-width:0; background:var(--blue);" onclick="prevChinQuiz()">上一题</button>
+      <button class="next-btn" style="flex:1; max-width:170px; min-width:0;" onclick="generateChinQuiz()">下一题</button>
     </div>
   `;
 
@@ -4024,10 +4976,10 @@ function generateScienceQuiz(data) {
     <div class="logic-options" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; max-width:640px; margin:0 auto;">${arr.map(o =>
       `<button class="logic-btn" style="width:100%; max-width:none; height:auto; min-height:56px; font-size:18px; padding:12px 16px;" data-val="${o}">${o}</button>`
     ).join('')}</div>
-    <div id="scienceAnswer" style="margin-top:14px; min-height:30px; font-size:17px; color:#0B63A8; text-align:center"></div>
+    <div id="scienceAnswer" style="font-size:17px; color:#0B63A8; text-align:center"></div>
     <div style="display:flex; gap:14px; justify-content:center; margin-top:14px;">
-      <button class="next-btn prev-btn" style="flex:none; width:170px; background:var(--blue);" onclick="prevScienceQuiz()">上一题</button>
-      <button class="next-btn" style="flex:none; width:170px;" onclick="generateScienceQuiz()">下一题</button>
+      <button class="next-btn prev-btn" style="flex:1; max-width:170px; min-width:0; background:var(--blue);" onclick="prevScienceQuiz()">上一题</button>
+      <button class="next-btn" style="flex:1; max-width:170px; min-width:0;" onclick="generateScienceQuiz()">下一题</button>
     </div>
   `;
 
@@ -4114,8 +5066,8 @@ function generateJudgeQuiz(data) {
     </div>
     <div id="judgeAnswer" style="margin-top:14px; min-height:30px; font-size:17px; color:#0B63A8; text-align:center"></div>
     <div style="display:flex; gap:14px; justify-content:center; margin-top:14px;">
-      <button class="next-btn prev-btn" style="flex:none; width:170px; background:var(--blue);" onclick="prevJudgeQuiz()">上一题</button>
-      <button class="next-btn" style="flex:none; width:170px;" onclick="generateJudgeQuiz()">下一题</button>
+      <button class="next-btn prev-btn" style="flex:1; max-width:170px; min-width:0; background:var(--blue);" onclick="prevJudgeQuiz()">上一题</button>
+      <button class="next-btn" style="flex:1; max-width:170px; min-width:0;" onclick="generateJudgeQuiz()">下一题</button>
     </div>
   `;
 
@@ -4125,7 +5077,7 @@ function generateJudgeQuiz(data) {
       if (btn.dataset.val === 答案文本) {
         btn.classList.add('correct');
         if (t.exp) document.getElementById('judgeAnswer').textContent = '✅ ' + t.exp;
-        showToast('判断正确！🎉');
+        showToast('答对啦！🎉');
         addStars(1);
         addCorrect();
         showStarAnimation(btn.getBoundingClientRect().x, btn.getBoundingClientRect().y);
@@ -4334,7 +5286,7 @@ function updateLevelTag() {
     const el = document.getElementById(LEVEL_TAG_ID[k]);
     if (!el) return;
     const maxed = mathLevel[k] >= MATH_LEVEL_MAX[k];
-    el.textContent = '第 ' + mathLevel[k] + ' 级' + (maxed ? ' · 已满级' : ' · 本级 ' + (levelDone[k] || 0) + '/' + LEVEL_NEED + ' 题');
+    el.textContent = '第 ' + mathLevel[k] + ' 级' + (maxed ? ' · 已满级' : ' · 本级第 ' + Math.min(LEVEL_NEED, (levelDone[k] || 0) + 1) + '/' + LEVEL_NEED + ' 题');
   });
   // 科学页的关卡标签：跟随当前子题型（找规律 / 排序题已迁入数学城，仍用 logicLevel 的旧键，旧进度完全兼容）
   const 逻辑标 = document.getElementById('logicLevelTag');
@@ -4346,13 +5298,13 @@ function updateLevelTag() {
     else if (子键 === 'science-judge') { L = judgeLevel || 1; 已答 = judgeDone || 0; }
     else { L = logicLevel['pair'] || 1; 已答 = logicDone['pair'] || 0; }
     const 通关 = L >= SCIENCE_LEVEL_MAX;
-    逻辑标.textContent = '第 ' + L + ' 关' + (通关 ? ' · 已通关' : ' · 本关 ' + 已答 + '/' + LEVEL_NEED + ' 题');
+    逻辑标.textContent = '第 ' + L + ' 关' + (通关 ? ' · 已通关' : ' · 本关第 ' + Math.min(LEVEL_NEED, 已答 + 1) + '/' + LEVEL_NEED + ' 题');
   }
   // 英语岛两个模块 + 语文综合的关卡标签
   updateEngLevelTag();
   const chin标 = document.getElementById('chinLevelTag');
   if (chin标 && typeof chinLevel !== 'undefined') {
-    chin标.textContent = '第 ' + chinLevel + ' 关' + (chinLevel >= CHIN_LEVEL_MAX ? ' · 已通关' : ' · 本关 ' + (chinDone || 0) + '/' + LEVEL_NEED + ' 题');
+    chin标.textContent = '第 ' + chinLevel + ' 关' + (chinLevel >= CHIN_LEVEL_MAX ? ' · 已通关' : ' · 本关第 ' + Math.min(LEVEL_NEED, (chinDone || 0) + 1) + '/' + LEVEL_NEED + ' 题');
   }
 }
 
@@ -4396,7 +5348,12 @@ function mathLevelUp(type) {
 
 // 通用四选一（基于正确答案生成邻近干扰项）
 function makeOptions(ans, spread) {
+  // v1.0.6：干扰项优先取「常见错误」邻近数（±1 / ±2 / ±10 进位退位错），不再出现和答案差太远的选项
+  const 邻近 = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + 9, ans - 9]
+    .filter(v => v >= 0 && v !== ans);
+  邻近.sort(() => Math.random() - 0.5);
   const set = new Set([ans]);
+  for (const v of 邻近) { if (set.size >= 4) break; set.add(v); }
   let guard = 0;
   const s = spread || 10;
   while (set.size < 4 && guard++ < 300) {
@@ -4916,17 +5873,49 @@ function trackSudokuDrag() {
   window.addEventListener('pointercancel', onUp);
 }
 
+/* v1.0.6：找出同行 / 同列 / 同宫重复的格子（返回 "i,j" 集合） */
+function 数独冲突格() {
+  const 冲突 = new Set();
+  const N = sudokuN;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const v = sudokuBoard[i][j]; if (!v) continue;
+    for (let k = 0; k < N; k++) {
+      if (k !== j && sudokuBoard[i][k] === v) { 冲突.add(i + ',' + j); 冲突.add(i + ',' + k); }
+      if (k !== i && sudokuBoard[k][j] === v) { 冲突.add(i + ',' + j); 冲突.add(k + ',' + j); }
+    }
+  }
+  if (N === 4) {
+    for (let bi = 0; bi < 2; bi++) for (let bj = 0; bj < 2; bj++) {
+      const 格 = [];
+      for (let di = 0; di < 2; di++) for (let dj = 0; dj < 2; dj++) 格.push([bi * 2 + di, bj * 2 + dj]);
+      for (const a of 格) {
+        const v = sudokuBoard[a[0]][a[1]]; if (!v) continue;
+        for (const b of 格) {
+          if ((a[0] !== b[0] || a[1] !== b[1]) && sudokuBoard[b[0]][b[1]] === v) { 冲突.add(a[0] + ',' + a[1]); 冲突.add(b[0] + ',' + b[1]); }
+        }
+      }
+    }
+  }
+  return 冲突;
+}
+
 function renderSudoku() {
   const board = document.getElementById('sudokuBoard');
   if (!board) return;
-  const cellPx = sudokuN === 5 ? 56 : 72;
+  // v1.0.3：按屏宽分档，手机用小格保证一屏放下，平板/横屏用大格避免棋盘过小
+  const 宽屏 = window.innerWidth > 900;
+  const cellPx = sudokuN === 5
+    ? (宽屏 ? 64 : 46)
+    : (宽屏 ? 88 : 56);
   board.style.gridTemplateColumns = 'repeat(' + sudokuN + ', ' + cellPx + 'px)';
   board.style.gridAutoRows = cellPx + 'px';
+  board.style.setProperty('--cell-font', Math.round(cellPx * 0.42) + 'px');
   let html = '';
+  const 冲突集 = 数独冲突格();   // v1.0.6：填数冲突即时标红
   for (let i = 0; i < sudokuN; i++) {
     for (let j = 0; j < sudokuN; j++) {
       const v = sudokuBoard[i][j];
-      const cls = 'sudoku-cell' + (sudokuFixed[i][j] ? ' fixed' : (v ? ' filled' : ''));
+      const cls = 'sudoku-cell' + (sudokuFixed[i][j] ? ' fixed' : (v ? ' filled' : '')) + (冲突集.has(i + ',' + j) ? ' conflict' : '');
       html += '<button class="' + cls + '" data-i="' + i + '" data-j="' + j + '">' + (v || '') + '</button>';
     }
   }
@@ -5015,7 +6004,8 @@ function checkSudoku() {
   } else if (filled === total) {
     if (msg) msg.textContent = '还有数字放错位置，再检查一下 🤔';
   } else {
-    if (msg) msg.textContent = '';
+    const 冲突集 = 数独冲突格();
+    if (msg) msg.textContent = 冲突集.size ? '红色的数字重复了，换一个吧' : '';
   }
 }
 
@@ -5131,7 +6121,7 @@ function generatePattern(data) {
       if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
       if (btn.dataset.val === q.answer) {
         btn.classList.add('correct');
-        showToast('太聪明了！🎉'); logicLevelUp('pattern');
+        showToast('答对啦！🎉'); logicLevelUp('pattern');
         记生成题通过('pattern', 'm1_1', logicLevel['pattern']);
         addStars(1);
         addCorrect();
@@ -5248,7 +6238,7 @@ function generatePair(data) {
       if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
       if (btn.dataset.val === q.answer) {
         btn.classList.add('correct');
-        showToast('好眼力！🎉'); logicLevelUp('pair');
+        showToast('答对啦！🎉'); logicLevelUp('pair');
         记知识点通过(KG分类类别[q.主类], 'pair:' + q.特征);
         addStars(1);
         addCorrect();
@@ -5257,7 +6247,7 @@ function generatePair(data) {
       } else {
         btn.classList.add('wrong');
         playWrongSound();
-        showToast('再仔细看看 🤗');
+        showToast('再想想哦 💪');
       }
     });
   });
@@ -5349,14 +6339,15 @@ function generateSort(data) {
 
   card.innerHTML = `
     <div class="logic-title">${upward ? title : title.replace('从小到大', '从大到小')}</div>
-    <div style="margin-bottom:16px;font-size:20px;color:var(--blue);" id="sortResult">已选：</div>
+    <div style="margin-bottom:6px;font-size:20px;color:var(--blue);" id="sortResult">已选（0/${len}）：</div>
+    <div id="sortHint" style="margin-bottom:10px;font-size:14px;color:#B26A00;min-height:18px"></div>
     <div class="logic-options" id="sortBtns">${shuffled.map(it =>
       `<button class="logic-btn sort-pick" data-val="${it.label}">${it.label}</button>`
     ).join('')}</div>
     <div style="display:flex; gap:10px; justify-content:center; margin-top:6px; flex-wrap:wrap;">
       <button class="next-btn prev-btn" style="background:var(--blue);" onclick="prevSort()">上一题</button>
       <button class="next-btn" onclick="generateSort()">下一题</button>
-      <button class="next-btn" style="background:var(--yellow);color:#333;" onclick="resetSort()">重选</button>
+      <button class="btn-soft" style="flex:1; max-width:170px; min-width:0;" onclick="resetSort()">重选</button>
     </div>
   `;
 
@@ -5367,17 +6358,20 @@ function generateSort(data) {
       btn.disabled = true;
       btn.style.opacity = '0.4';
       picked.push(btn.dataset.val);
-      document.getElementById('sortResult').textContent = '已选：' + picked.join(' → ');
+      document.getElementById('sortResult').textContent = '已选（' + picked.length + '/' + len + '）：' + picked.join(' → ');
+      const 排序提示 = document.getElementById('sortHint');
+      if (排序提示) 排序提示.textContent = picked.length < len ? ('还差 ' + (len - picked.length) + ' 个没选哦') : '';
 
       if (picked.length === len) {
         if (picked.join('|') === answerStr) {
-          showToast('排对了！🎉'); logicLevelUp('sort');
+          showToast('答对啦！🎉'); logicLevelUp('sort');
           记生成题通过('sort', 'm1_1', logicLevel['sort']);
           addStars(2);
           addCorrect();
           showStarAnimation();
           autoNext(card, generateSort);
         } else {
+          if (排序提示) 排序提示.textContent = '排错了，点「重选」再试一次';
           showToast('正确顺序是 ' + answerOrder.map(it => it.label).join(' → ') + ' 💪');
         }
       }
@@ -5386,7 +6380,8 @@ function generateSort(data) {
 
   window.resetSort = function() {
     picked = [];
-    document.getElementById('sortResult').textContent = '已选：';
+    document.getElementById('sortResult').textContent = '已选（0/' + len + '）：';
+    const 提示 = document.getElementById('sortHint'); if (提示) 提示.textContent = '';
     btns.forEach(btn => { btn.disabled = false; btn.style.opacity = '1'; });
   };
 }
@@ -5398,6 +6393,71 @@ function prevSort() {
 
 generateSort();
 
+// ========== 数学城：应用题（v1.0.6 新增，1-2 年级应用题 + 思维题，题库见 apply-bank.js） ==========
+let applyIsReview = false, applyReviewKey = null;
+const applyHistory = createHistory();
+const applyRecent = [];
+function generateApplyQuestion(data) {
+  const card = document.getElementById('applyCard');
+  if (!card || typeof APPLY_BANK === 'undefined' || !APPLY_BANK.length) return;
+  let 题索引, 是复现 = false, 键 = null;
+  if (data === undefined) {
+    const 错 = Math.random() < 0.25 ? 抽错题('数学应用') : null;
+    if (错 && 错.数据 && typeof 错.数据.i === 'number' && APPLY_BANK[错.数据.i]) {
+      题索引 = 错.数据.i; 是复现 = true; 键 = 错.数据;
+    } else {
+      let 备选 = APPLY_BANK.map(function (_, i) { return i; }).filter(function (i) { return applyRecent.indexOf(i) < 0; });
+      if (!备选.length) { applyRecent.length = 0; 备选 = APPLY_BANK.map(function (_, i) { return i; }); }
+      题索引 = 备选[randInt(0, 备选.length - 1)];
+      applyRecent.push(题索引);
+      if (applyRecent.length > 30) applyRecent.shift();
+      applyHistory.push(题索引);
+    }
+  } else {
+    题索引 = data;
+  }
+  const t = APPLY_BANK[题索引];
+  const 答案文本 = t.opts[t.ans];
+  const arr = t.opts.slice().sort(function () { return Math.random() - 0.5; });
+  card.innerHTML = `
+    <div style="margin-bottom:12px"><span class="math-level" style="background:var(--blue); margin-bottom:0">${t.t}</span></div>
+    <div class="logic-title" style="font-size:20px; color:#333; margin-bottom:16px">${t.q}</div>
+    <div class="logic-options" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; max-width:560px; margin:0 auto;">${arr.map(o =>
+      `<button class="logic-btn" style="width:100%; max-width:none; height:auto; min-height:56px; font-size:18px; padding:12px 16px;" data-val="${o}">${o}</button>`
+    ).join('')}</div>
+    <div id="applyAnswer" style="font-size:16px; color:var(--purple); margin-top:8px"></div>
+    <div style="display:flex; gap:14px; justify-content:center; margin-top:14px;">
+      <button class="next-btn prev-btn" style="flex:1; max-width:170px; min-width:0; background:var(--blue);" onclick="prevApplyQuestion()">上一题</button>
+      <button class="next-btn" style="flex:1; max-width:170px; min-width:0;" onclick="generateApplyQuestion()">下一题</button>
+    </div>
+  `;
+  card.querySelectorAll('.logic-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+      if (btn.dataset.val === 答案文本) {
+        btn.classList.add('correct');
+        if (t.exp) document.getElementById('applyAnswer').textContent = '✅ ' + t.exp;
+        showToast('答对啦！🎉');
+        addStars(1);
+        addCorrect();
+        showStarAnimation(btn.getBoundingClientRect().x, btn.getBoundingClientRect().y);
+        if (是复现) 错题过关('数学应用', 键);
+        lockOptions(card);
+      } else {
+        btn.classList.add('wrong');
+        playWrongSound();
+        showToast('再想想哦 💪');
+        if (!是复现) 记错题('数学应用', { i: 题索引 }, { q: t.q, opts: arr.slice(), ans: 答案文本 });
+      }
+    });
+  });
+}
+function prevApplyQuestion() {
+  const d = applyHistory.prev();
+  if (d !== null) generateApplyQuestion(d);
+}
+generateApplyQuestion();
+
 // ========== 模块5: 闯关冒险 ==========
 let advLevel = getData('advLevel', 1);
 const ADV_TOTAL = 5;     // 每关题数
@@ -5406,6 +6466,8 @@ const ADV_LEVEL_MAX = 10; // 总关卡数
 let advQuestion = 0;
 let advCorrectCount = 0;
 let advActive = false;
+let advWrongList = [];   // v1.0.6：本关错题回顾（题面 + 正确答案）
+let advStartTime = 0;    // v1.0.6：本关开始时间（结算页算用时）
 
 // 同一关内题目不重复：抽到重复的重新抽（最多试 30 次，避免死循环）
 const advUsedTexts = new Set();
@@ -5541,6 +6603,8 @@ function startAdventure() {
   advQuestion = 0;
   advCorrectCount = 0;
   advActive = true;
+  advWrongList = [];
+  advStartTime = Date.now();
   document.getElementById('advStartBtn').style.display = 'none';
   advUsedTexts.clear();   // 每关重新开始去重
   showNextAdvQuestion();
@@ -5587,14 +6651,20 @@ function showNextAdvQuestion() {
         addStars(1);
         addCorrect();
         showStarAnimation(btn.getBoundingClientRect().x, btn.getBoundingClientRect().y);
-        showToast('正确！🎉');
+        showToast('答对啦！🎉');
         // 复现的错题答对后移出错题本
         if (q.复现模块) 错题过关(q.复现模块, q.复现数据);
       } else {
         btn.classList.add('wrong');
         playWrongSound();
         container.querySelectorAll('.adv-btn')[q.answer].classList.add('correct');
-        showToast('加油哦 💪');
+        showToast('再想想哦 💪');
+        // v1.0.6：闯关答错也收进错题本（带题面快照），并记入本关错题回顾
+        const 正确答案 = q.options[q.answer];
+        if (!q.复现模块) {
+          记错题('闯关', { q: q.text, a: 正确答案 }, { q: q.text, opts: q.options.slice(), ans: 正确答案 });
+        }
+        advWrongList.push({ q: q.text, a: 正确答案 });
       }
       // 答题后立即刷新头部（答对计数变化）
       刷新闯关头部();
@@ -5608,6 +6678,18 @@ function showNextAdvQuestion() {
 function finishLevel() {
   刷新闯关头部();   // 此时 advQuestion 已超出总数，进度自动到 100%
   const passed = advCorrectCount >= ADV_PASS; // 答对 60% 以上过关
+  // v1.0.6：结算页补用时 / 星级 / 错题回顾 / 奖励明细
+  const 用时秒 = Math.max(1, Math.round((Date.now() - advStartTime) / 1000));
+  const 分 = Math.floor(用时秒 / 60), 秒 = 用时秒 % 60;
+  const 用时文 = (分 ? 分 + ' 分 ' : '') + 秒 + ' 秒';
+  const 星级 = advCorrectCount >= ADV_TOTAL ? 3 : (advCorrectCount >= 4 ? 2 : (advCorrectCount >= 3 ? 1 : 0));
+  const 星文 = '★'.repeat(星级) + '☆'.repeat(3 - 星级);
+  const 错题HTML = advWrongList.length
+    ? '<div style="margin-top:10px;text-align:left;font-size:15px;color:#7a6a52;line-height:1.7"><b>错题回顾</b>（已收进错题本，可去「错题复仇」重做）<br>'
+      + advWrongList.map(function (w, i) { return (i + 1) + '. ' + w.q + ' → 正确答案：' + w.a; }).join('<br>') + '</div>'
+    : '';
+  const 评价行 = '<div style="font-size:16px;color:#555;margin-top:6px">用时 ' + 用时文
+    + ' · 评价 <span style="color:#F5B301;letter-spacing:2px">' + 星文 + '</span></div>';
 
   if (passed) {
     levels++;
@@ -5616,23 +6698,28 @@ function finishLevel() {
     setData('levels', levels);
     setData('advLevel', advLevel);
     addStars(3); // 过关额外奖励
-
-    // 检查是否获得徽章
     checkBadges();
-
-    document.getElementById('advQText').textContent = 全部通关
-      ? `🎉 全部 ${ADV_LEVEL_MAX} 关都通关啦！本关答对 ${advCorrectCount}/${ADV_TOTAL} 题`
-      : `🎉 恭喜通关！答对 ${advCorrectCount}/${ADV_TOTAL} 题！`;
+    document.getElementById('advQText').innerHTML =
+      (全部通关
+        ? '🎉 全部 ' + ADV_LEVEL_MAX + ' 关都通关啦！本关答对 ' + advCorrectCount + '/' + ADV_TOTAL + ' 题'
+        : '🎉 恭喜通关！答对 ' + advCorrectCount + '/' + ADV_TOTAL + ' 题')
+      + 评价行
+      + '<div style="font-size:15px;color:#555;margin-top:4px">本次奖励：答对 ' + advCorrectCount + ' 颗 + 过关 3 颗 = <b>' + (advCorrectCount + 3) + '</b> 颗星</div>'
+      + 错题HTML;
     document.getElementById('advOptions').innerHTML = '';
     document.getElementById('advStartBtn').textContent = 全部通关 ? '再玩一遍' : '下一关';
     document.getElementById('advStartBtn').style.display = '';
     showToast('🏆 太棒了，过关啦！');
   } else {
-    document.getElementById('advQText').textContent = `答对 ${advCorrectCount}/${ADV_TOTAL} 题，需要答对 ${ADV_PASS} 题才能过关，再试一次吧！`;
+    document.getElementById('advQText').innerHTML =
+      '答对 ' + advCorrectCount + '/' + ADV_TOTAL + ' 题，需要答对 ' + ADV_PASS + ' 题才能过关，再试一次吧！'
+      + 评价行
+      + '<div style="font-size:15px;color:#555;margin-top:4px">本次奖励：答对 ' + advCorrectCount + ' 颗星</div>'
+      + 错题HTML;
     document.getElementById('advOptions').innerHTML = '';
     document.getElementById('advStartBtn').textContent = '重新挑战';
     document.getElementById('advStartBtn').style.display = '';
-    showToast('加油，再来一次！💪');
+    showToast('再想想哦 💪');
   }
 
   advUsedTexts.clear();   // 每关重新开始去重
@@ -5641,12 +6728,169 @@ function finishLevel() {
   renderBadges();
 }
 
+// ========== 模块6: 错题复仇（v1.0.3 新增） ==========
+// 设计：只从错题本抽题，答对给 2 颗星并移出错题本；答错留库。
+// 题目渲染走错题快照通用卡（与闯关冒险的复现通路同构），但代码独立，不改已上架的冒险流程。
+const 复仇题数上限 = 5;
+
+let 复仇进行中 = false;
+let 复仇已出题 = 0;
+let 复仇答对数 = 0;
+let 复仇本轮题数 = 0;
+let 复仇抽池 = [];
+
+// 刷新首页角标：待复仇题数
+function 刷新错题角标() {
+  const 角标 = document.getElementById('wrongBadge');
+  if (!角标) return;
+  const 数 = Object.keys(wrongBook).length;
+  角标.textContent = 数;
+  角标.dataset.空 = 数 ? '0' : '1';
+}
+
+// 把一条错题记录转成可渲染的题目；口算/乘除这类没有固定选项的，现场生成邻近选项
+function 错题转题目(记录) {
+  const 快 = 记录.快照;
+  if (!快 || !快.q || 快.ans === undefined || 快.ans === null) return null;
+  let 选项 = 快.opts;
+  if (!选项 || !选项.length) {
+    const 数 = Number(快.ans);
+    if (isNaN(数)) return null;
+    选项 = makeOptions(数, 10).map(String);
+  }
+  if (!选项 || 选项.length < 2) return null;
+  return {
+    text: 快.q,
+    options: 选项.slice(0, 4),
+    answer: Math.max(0, 选项.indexOf(快.ans)),
+    复现模块: 记录.模块,
+    复现数据: 记录.数据
+  };
+}
+
+function 刷新复仇头部() {
+  const 左 = document.getElementById('wrongLevelInfo');
+  if (左) 左.textContent = 复仇进行中 ? ('第 ' + Math.min(复仇已出题, 复仇本轮题数) + '/' + 复仇本轮题数 + ' 题') : '错题复仇';
+  const 右 = document.getElementById('wrongHeadRight');
+  if (右) 右.textContent = 复仇进行中 ? ('答对 ' + 复仇答对数 + ' · 已得 ' + (复仇答对数 * 2) + ' 星') : '未开始';
+  const 条 = document.getElementById('wrongProgressBar');
+  if (条) 条.style.width = (复仇本轮题数 ? Math.round(复仇已出题 / 复仇本轮题数 * 100) : 0) + '%';
+}
+
+// 进入页面：区分「有待复仇错题」与「空错题本」两种状态
+function 进入错题复仇() {
+  刷新错题角标();
+  if (复仇进行中) return;
+  const 剩 = Object.keys(wrongBook).length;
+  const 起 = document.getElementById('wrongStartBtn');
+  const 文本 = document.getElementById('wrongQText');
+  const 题区 = document.getElementById('wrongOptions');
+  if (题区) 题区.innerHTML = '';
+  if (!剩) {
+    if (文本) 文本.textContent = '暂时还没有错题。做题时答错的题会自动收进这里。';
+    if (起) { 起.style.display = ''; 起.textContent = '去闯关冒险'; 起.onclick = function () { switchPage('adventure'); }; }
+  } else {
+    if (文本) 文本.textContent = '有 ' + 剩 + ' 道错题等着重做，答对一题得 2 颗星。';
+    if (起) { 起.style.display = ''; 起.textContent = '开始复仇'; 起.onclick = startWrongRush; }
+  }
+  刷新复仇头部();
+}
+
+function startWrongRush() {
+  const 全部 = Object.keys(wrongBook);
+  const 起 = document.getElementById('wrongStartBtn');
+  const 题区 = document.getElementById('wrongOptions');
+  if (!全部.length) return;
+  // 每轮随机抽取，最多 5 题，同一轮内不重复
+  复仇本轮题数 = Math.min(复仇题数上限, 全部.length);
+  复仇已出题 = 0;
+  复仇答对数 = 0;
+  复仇进行中 = true;
+  复仇抽池 = 全部.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 复仇本轮题数);
+  if (起) 起.style.display = 'none';
+  if (题区) 题区.innerHTML = '';
+  刷新复仇头部();
+  showNextWrongQuestion();
+}
+
+function showNextWrongQuestion() {
+  if (复仇已出题 >= 复仇本轮题数 || !复仇抽池.length) {
+    finishWrongRush();
+    return;
+  }
+  const 键 = 复仇抽池.shift();
+  const 记录 = wrongBook[键];
+  if (!记录) { showNextWrongQuestion(); return; }
+  const 题 = 错题转题目(记录);
+  if (!题) { showNextWrongQuestion(); return; }
+
+  复仇已出题++;
+  刷新复仇头部();
+  document.getElementById('wrongQText').textContent = 题.text;
+
+  const 容器 = document.getElementById('wrongOptions');
+  容器.innerHTML = '';
+  题.options.forEach(function (选项, i) {
+    const 按钮 = document.createElement('button');
+    按钮.className = 'adv-btn';
+    按钮.textContent = 选项;
+    按钮.addEventListener('click', function () {
+      if (按钮.classList.contains('correct') || 按钮.classList.contains('wrong')) return;
+      容器.querySelectorAll('.adv-btn').forEach(function (b) { b.style.pointerEvents = 'none'; });
+      if (i === 题.answer) {
+        按钮.classList.add('correct');
+        复仇答对数++;
+        addStars(2);                       // 双倍奖励
+        addCorrect();
+        showStarAnimation(按钮.getBoundingClientRect().x, 按钮.getBoundingClientRect().y);
+        showToast('答对啦！+2 星');
+        错题过关(题.复现模块, 题.复现数据);  // 答对即移出错题本
+      } else {
+        按钮.classList.add('wrong');
+        playWrongSound();
+        容器.querySelectorAll('.adv-btn')[题.answer].classList.add('correct');
+        showToast('再想想哦 💪');
+      }
+      刷新复仇头部();
+      刷新错题角标();
+      setTimeout(showNextWrongQuestion, 900);
+    });
+    容器.appendChild(按钮);
+  });
+}
+
+function finishWrongRush() {
+  复仇进行中 = false;
+  // 结束态保留本轮战绩，不要退回"未开始"
+  const 左 = document.getElementById('wrongLevelInfo');
+  const 右 = document.getElementById('wrongHeadRight');
+  const 条 = document.getElementById('wrongProgressBar');
+  if (左) 左.textContent = '本轮结束';
+  if (右) 右.textContent = '答对 ' + 复仇答对数 + ' · 已得 ' + (复仇答对数 * 2) + ' 星';
+  if (条) 条.style.width = '100%';
+  const 起 = document.getElementById('wrongStartBtn');
+  const 题区 = document.getElementById('wrongOptions');
+  const 文本 = document.getElementById('wrongQText');
+  const 剩 = Object.keys(wrongBook).length;
+  if (题区) 题区.innerHTML = '';
+  if (文本) {
+    文本.textContent = 剩
+      ? ('本轮答对 ' + 复仇答对数 + ' 题，还剩 ' + 剩 + ' 道错题，可以再来一轮。')
+      : '错题全部答对啦，暂时没有错题了！';
+  }
+  if (起) {
+    起.style.display = '';
+    起.textContent = 剩 ? '再来一轮' : '去闯关冒险';
+    起.onclick = 剩 ? startWrongRush : function () { switchPage('adventure'); };
+  }
+  刷新错题角标();
+}
+
 // ========== 成就徽章系统 ==========
 const allBadges = [
   { id: 'first_star', name: '第一颗星', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="#FFD700"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>', condition: () => stars >= 1 },
   { id: 'ten_stars', name: '十星达人', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#FFD700"/><path d="M12 6l1.5 3 3.3.5-2.4 2.3.6 3.3L12 13.5l-3 1.6.6-3.3-2.4-2.3 3.3-.5L12 6z" fill="#FFF" opacity="0.5"/></svg>', condition: () => stars >= 10 },
   { id: 'fifty_stars', name: '五十星王者', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFD700"/><path d="M12 5l2 4 4.5.7-3.2 3.2.8 4.4L12 15l-4.1 2.3.8-4.4L5.5 9.7 10 9l2-4z" fill="white"/></svg>', condition: () => stars >= 50 },
-  { id: 'hundred_stars', name: '百星传说', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FF6B9D"/><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5L12 16.5l-4.9 2.7.9-5.5-4-3.9 5.5-.8L12 4z" fill="#FFD700"/></svg>', condition: () => stars >= 100 },
   { id: 'first_level', name: '初次闯关', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4ECDC4"/><path d="M8 14l3 3 5-6" stroke="white" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>', condition: () => levels >= 1 },
   { id: 'five_levels', name: '闯关达人', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#C47AFF"/><path d="M12 6v4l3 2" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="white"/></svg>', condition: () => levels >= 5 },
   { id: 'ten_levels', name: '闯关大师', icon: '<svg width="36" height="36" viewBox="0 0 24 24"><path d="M5 20h14l-7-16-7 16z" fill="#FFD700"/><path d="M10 15h4v5h-4v-5z" fill="#C47AFF"/><path d="M8 20h8" stroke="#FFD700" stroke-width="2"/></svg>', condition: () => levels >= 10 },
@@ -5715,7 +6959,13 @@ const KG语文题型 = {
   '量词': 'c2_2',
   '成语典故': 'c3_2',      // 词语运用：成语与关联词
   '歇后语': 'c3_2',
-  '脑筋急转弯': 'c3_2'
+  '脑筋急转弯': 'c3_2',
+  // v1.0.6：1-2 年级字词基础题型
+  '拼音选字': 'c1_1',
+  '字音偏旁': 'c1_1',
+  '同音字': 'c1_1',
+  '部首': 'c1_3',
+  '古诗阅读': 'c1_4'
 };
 
 // 科学问答 / 真假判断：按领域 t（图谱 1-3 年级暂无「光与声音」「身体」独立节点，归到最贴近的观察类节点）
@@ -5791,8 +7041,8 @@ function 记知识点通过(知识点id, 题目键) {
   kg自动[知识点id] = 表;
   setData('kg自动', kg自动);
   if (表.数 === KG通过阈值) {
+    // v1.0.5：知识图谱掌握知识点不再加星（星星只在闯关冒险 / 各模块答题中获得）
     showToast('「' + 节点.名称 + '」已掌握，真厉害！', 2400);
-    addStars(1);
   }
   if (kgv图表) { kgv渲染(); kgv统计(); }               // 图谱已打开时即时刷新
 }
@@ -6008,6 +7258,10 @@ function kgv渲染() {
     const 大小 = 紧凑
       ? (态 === 'done' ? 26 : (态 === 'doing' ? 23 : 20))
       : (态 === 'done' ? 36 : (态 === 'doing' ? 32 : 28));
+    // v1.0.6：靠左 / 靠右的节点标签放到内侧，避免「10以内数的认识」最左边的「1」被容器裁掉
+    const 靠左 = p.x < 宽 * 0.22, 靠右 = p.x > 宽 * 0.78;
+    let 标签位 = 靠左 ? 'right' : (靠右 ? 'left' : 'top');
+    if (标签位 === 'top' && p.y < 高 * 0.12) 标签位 = 'bottom';
     return {
       id: n.id,
       name: n.名称,
@@ -6015,7 +7269,7 @@ function kgv渲染() {
       y: p.y,
       symbolSize: 大小,
       itemStyle: 样,
-      label: { show: true, fontSize: 紧凑 ? 9 : 10.5, color: '#333', position: 'top' }
+      label: { show: true, fontSize: 紧凑 ? 9 : 10.5, color: '#333', position: 标签位 }
     };
   });
 
@@ -6074,13 +7328,15 @@ function kgv统计() {
     else if (s === 'doing') 学习中++;
   });
   const 未开始 = 总数 - 掌握 - 学习中;
-  const 范围 = (kgv科目 === 'all' ? '四科全科' : KG学科[kgv科目].名称)
+  const 范围 = (kgv科目 === 'all' ? '四科' : KG学科[kgv科目].名称)
     + (kgv年级 === 'all' ? '' : ' · ' + kgv年级 + '年级');
 
   const 进度行 = document.getElementById('kmTotal');
   if (进度行) {
-    进度行.innerHTML = 范围 + ' · 共 <b>' + 总数 + '</b> 个知识点，已掌握 <b>' + 掌握
-      + '</b>、学习中 <b>' + 学习中 + '</b> 个';
+    // v1.0.3：原"共 7 个知识点，已掌握 1、学习中 1 个"改为"已掌握知识点 1/7"，三态详情交给下方按钮
+    // v1.0.3：去掉科目前缀——当前科目与年级已由顶部 Tab 和右侧详情标题表达，
+    // 手机上面板标题紧贴此行，原来的"数学 · 一年级 · 已掌握知识点"与下一行重复
+    进度行.innerHTML = '已掌握知识点 <b>' + 掌握 + '</b>/<b>' + 总数 + '</b>';
   }
 
   // 首页学习进度卡：不看筛选，固定统计全部知识点
@@ -6092,7 +7348,7 @@ function kgv统计() {
     else if (s === 'doing') 全学习中++;
   });
   const 全未开始 = 全总数 - 全掌握 - 全学习中;
-  const 全范围 = '四科全科 · 全部年级';
+  const 全范围 = '四科 · 全部年级';  // v1.0.2：原"四科全科"语义重复
 
   const 卡区 = document.getElementById('kgvStat');
   if (卡区) {
@@ -6120,7 +7376,7 @@ function kgv统计() {
 function kg渲染范围介绍() {
   if (!kg面板元素) return;
   const 节点集 = kgv筛选();
-  const 科名 = kgv科目 === 'all' ? '四科全科' : KG学科[kgv科目].名称;
+  const 科名 = kgv科目 === 'all' ? '四科' : KG学科[kgv科目].名称;
   const 范围键 = (kgv科目 === 'all' ? 'all' : kgv科目) + '-' + kgv年级;
   const 介绍 = KG范围介绍[范围键] || KG范围介绍[kgv科目 + '-all'] || KG范围介绍['all-all'];
 
@@ -6189,6 +7445,7 @@ function kg显示详情(id) {
     + '<span class="kg-tag" style="background:' + 大类色.底 + ';color:' + 大类色.字 + '">' + 大类 + '</span>'
     + '<span class="kg-tag" style="background:' + 态.浅 + ';color:' + 态.深 + '">' + 态.名称 + '</span>'
     + '</div>';
+  h += '<button type="button" class="kg-go-practice" onclick="kg去练习(\'' + id + '\')">去练习 →</button>';
   h += '<div class="kg-field"><div class="kg-cap">知识点说明</div><div class="kg-val">' + n.定义 + '</div></div>';
   h += '<div class="kg-field"><div class="kg-cap">为什么重要</div><div class="kg-val">' + n.重要性 + '</div></div>';
 
@@ -6241,6 +7498,25 @@ function kg显示详情(id) {
     const b = document.getElementById(bid);
     if (b) { b.disabled = false; b.style.opacity = ''; }
   });
+}
+
+/* v1.0.6：从知识点详情直达对应学科的练习 */
+function kg去练习(id) {
+  const n = kg取节点(id);
+  if (!n) return;
+  const 映射 = {
+    math: ['number', 'num-calc'],
+    chinese: ['chinese', 'chin-quiz'],
+    english: ['alphabet', 'alpha-listen'],
+    science: ['logic', 'science-quiz']
+  };
+  const m = 映射[n.学科];
+  if (!m) return;
+  switchPage(m[0]);
+  const 页 = document.getElementById('page-' + m[0]);
+  const tab = 页 ? 页.querySelector('.sub-tab[data-subtab="' + m[1] + '"]') : null;
+  if (tab) tab.click();
+  showToast('已打开对应练习，去试试吧');
 }
 
 /* ---------- 三态标记（面板顶部按钮） ---------- */
@@ -6438,9 +7714,9 @@ const I18N = {
     title: '宝贝学习乐园 · 7 岁版',
     home: '首页', alphabet: '英语岛', poem: '古诗花园',
     number: '数学城', logic: '科学', adventure: '闯关冒险',
-    chinese: '语文天地',
+    chinese: '语文天地', about: '关于与帮助',
     alphabetTab: '英语', poemTab: '古诗', numberTab: '数字',
-    logicTab: '科学', adventureTab: '闯关', chineseTab: '语文',
+    logicTab: '科学', adventureTab: '闯关', chineseTab: '语文', aboutTab: '关于',
     welcome: '欢迎回来，小宝贝！',
     encouragement: '宝贝今天也要加油哦！',
     statStars: '获得星星', statLevels: '通过关卡',
@@ -6454,16 +7730,18 @@ const I18N = {
     modLogic: '科学', modLogicDesc: '科学问答 · 识别分类 · 真假判断',
     modAdventure: '闯关冒险', modAdventureDesc: '综合闯关赢星星',
     modGraph: '知识图谱', modGraphDesc: '1-6 年级知识点学习路径',
+    modGo: 'AI 下棋', modGoDesc: '围棋 · 五子棋 · 象棋',
+    modWrong: '错题复仇', modWrongDesc: '重做错题 · 答对得 2 颗星',
     graph: '知识图谱', graphTab: '图谱',
     kgTitle: '知识图谱'
   },
   en: {
     title: 'Baby Learning Playground',
     home: 'Home', alphabet: 'Alphabet', poem: 'Poems',
-    number: 'Numbers', logic: 'Science', adventure: 'Adventure',
-    chinese: 'Chinese',
+    number: 'Numbers', logic: 'Literacy', adventure: 'Adventure',
+    chinese: 'Chinese', about: 'About',
     alphabetTab: 'ABC', poemTab: 'Poems', numberTab: 'Nums',
-    logicTab: 'Science', adventureTab: 'Quest', chineseTab: 'Chn',
+    logicTab: 'Science', adventureTab: 'Quest', chineseTab: 'Chn', aboutTab: 'About',
     welcome: 'Welcome back, little one!',
     encouragement: 'Keep learning today!',
     statStars: 'Stars Earned', statLevels: 'Levels Passed',
@@ -6477,6 +7755,8 @@ const I18N = {
     modLogic: 'Science', modLogicDesc: 'Quiz, classifying & true or false',
     modAdventure: 'Adventure Quest', modAdventureDesc: 'Mixed quizzes & star rewards',
     modGraph: 'Knowledge Map', modGraphDesc: 'Learning paths for grades 1-6',
+    modGo: 'AI Chess', modGoDesc: 'Go, Gomoku & Chinese Chess',
+    modWrong: 'Wrong Answers', modWrongDesc: 'Redo mistakes, 2 stars each',
     graph: 'Knowledge Map', graphTab: 'Map',
     kgTitle: 'Knowledge Map'
   }
@@ -6488,7 +7768,7 @@ function applyI18N(lang) {
   document.title = t.title;
   // 侧边栏导航文字（首页/英语岛/语文天地/数学城/逻辑挑战/知识图谱）
   const navItems = document.querySelectorAll('.sidebar .nav-item');
-  const navLabels = [t.home, t.alphabet, t.chinese, t.number, t.logic, t.graph];
+  const navLabels = [t.home, t.alphabet, t.chinese, t.number, t.logic, t.about];
   navItems.forEach((el, i) => {
     const icon = el.querySelector('.nav-icon');
     if (icon) el.innerHTML = icon.outerHTML + navLabels[i];
@@ -6501,7 +7781,7 @@ function applyI18N(lang) {
   if (mHeader) { const svg = mHeader.querySelector('svg'); mHeader.innerHTML = (svg ? svg.outerHTML + ' ' : '') + t.title; }
   // 底部 Tab
   const tabs = document.querySelectorAll('.bottom-tabs .tab-item');
-  const tabLabels = [t.home, t.alphabetTab, t.chineseTab, t.numberTab, t.logicTab, t.graphTab];
+  const tabLabels = [t.home, t.alphabetTab, t.chineseTab, t.numberTab, t.logicTab, t.aboutTab];
   tabs.forEach((el, i) => {
     const icon = el.querySelector('.tab-icon');
     if (icon) el.innerHTML = icon.outerHTML + tabLabels[i];
@@ -6545,5 +7825,10 @@ function applyI18N(lang) {
   // 纯本地版本：学习进度只存 localStorage，无云端拉取逻辑
 })();
 </script>
+
+<script src="go/go.js"></script>
+<script src="chess/wuziqi.js"></script>
+<script src="chess/xiangqi.js"></script>
+
 </body>
 </html>
